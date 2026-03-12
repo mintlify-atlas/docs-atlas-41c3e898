@@ -1,0 +1,89 @@
+{
+  "projectType": "saas",
+  "projectName": "Syngenta Warehouse Management System",
+  "projectDescription": "A modern warehouse management solution for Syngenta built with Next.js, featuring inventory tracking, order processing, and real-time analytics.",
+  "theme": "palm",
+  "primaryColor": "#049c34",
+  "lightColor": "#040465",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "introduction",
+              "features",
+              "getting-started"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/inventory-management",
+              "features/stock-tracking",
+              "features/order-processing",
+              "features/reporting-analytics"
+            ]
+          },
+          {
+            "group": "User Guide",
+            "pages": [
+              "guides/authentication",
+              "guides/user-roles",
+              "guides/dashboard",
+              "guides/real-time-updates"
+            ]
+          },
+          {
+            "group": "Development",
+            "pages": [
+              "development/setup",
+              "development/architecture",
+              "development/components",
+              "development/styling",
+              "development/deployment"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/inventory",
+              "api/orders",
+              "api/reports"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time inventory tracking and management",
+    "Automated order processing workflow",
+    "Advanced reporting and analytics dashboard",
+    "Role-based access control and authentication",
+    "Dark mode support with Syngenta brand theming",
+    "Responsive design with Apple-inspired UX"
+  ],
+  "publicApiSurface": [
+    "Next.js App Router pages",
+    "shadcn/ui components (Button, Card, Dialog)",
+    "Theme Provider for light/dark mode",
+    "Utility functions (cn, clsx)",
+    "REST API endpoints for inventory, orders, and reports"
+  ]
+}
