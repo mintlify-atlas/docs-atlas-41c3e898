@@ -1,0 +1,883 @@
+---
+title: 'Inventory API'
+description: 'API endpoints for managing warehouse inventory'
+icon: 'boxes-stacked'
+---
+
+## Overview
+
+The Inventory API provides endpoints for managing product inventory across warehouses, including stock levels, locations, and movements.
+
+## List Inventory Items
+
+Retrieve a paginated list of inventory items with optional filtering.
+
+### Endpoint
+
+```http
+GET /api/v1/inventory
+```
+
+### Query Parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number for pagination
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Number of items per page (max: 100)
+</ParamField>
+
+<ParamField query="warehouse" type="string">
+  Filter by warehouse code (e.g., "WH001")
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by status: `active`, `low_stock`, `out_of_stock`, `discontinued`
+</ParamField>
+
+<ParamField query="category" type="string">
+  Filter by product category (e.g., "seeds", "fertilizers", "pesticides")
+</ParamField>
+
+<ParamField query="search" type="string">
+  Search by product name, SKU, or barcode
+</ParamField>
+
+<ParamField query="sort" type="string" default="-updatedAt">
+  Sort field (prefix with `-` for descending). Options: `name`, `sku`, `quantity`, `createdAt`, `updatedAt`
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.syngenta-wms.com/api/v1/inventory?warehouse=WH001&status=active&page=1&limit=20" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  'https://api.syngenta-wms.com/api/v1/inventory?warehouse=WH001&status=active&page=1&limit=20',
+  {
+    headers: {
+      'Authorization': `Bearer ${accessToken}`
+    }
+  }
+);
+
+const data = await response.json();
+const items = data.data;
+```
+
+```python Python
+params = {
+    'warehouse': 'WH001',
+    'status': 'active',
+    'page': 1,
+    'limit': 20
+}
+
+response = requests.get(
+    'https://api.syngenta-wms.com/api/v1/inventory',
+    headers={'Authorization': f'Bearer {access_token}'},
+    params=params
+)
+
+items = response.json()['data']
+```
+
+</CodeGroup>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Request success status
+</ResponseField>
+
+<ResponseField name="data" type="array">
+  Array of inventory items
+  
+  <ResponseField name="id" type="string">
+    Unique inventory item ID
+  </ResponseField>
+  
+  <ResponseField name="sku" type="string">
+    Stock Keeping Unit (SKU)
+  </ResponseField>
+  
+  <ResponseField name="barcode" type="string">
+    Product barcode
+  </ResponseField>
+  
+  <ResponseField name="name" type="string">
+    Product name
+  </ResponseField>
+  
+  <ResponseField name="description" type="string">
+    Product description
+  </ResponseField>
+  
+  <ResponseField name="category" type="string">
+    Product category
+  </ResponseField>
+  
+  <ResponseField name="warehouse" type="object">
+    <ResponseField name="code" type="string">
+      Warehouse code
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Warehouse name
+    </ResponseField>
+    <ResponseField name="location" type="string">
+      Warehouse location
+    </ResponseField>
+  </ResponseField>
+  
+  <ResponseField name="quantity" type="object">
+    <ResponseField name="available" type="number">
+      Available quantity
+    </ResponseField>
+    <ResponseField name="reserved" type="number">
+      Reserved quantity (allocated to orders)
+    </ResponseField>
+    <ResponseField name="total" type="number">
+      Total quantity (available + reserved)
+    </ResponseField>
+  </ResponseField>
+  
+  <ResponseField name="location" type="string">
+    Storage location within warehouse (e.g., "A-12-3")
+  </ResponseField>
+  
+  <ResponseField name="unit" type="string">
+    Unit of measurement (e.g., "kg", "liters", "units")
+  </ResponseField>
+  
+  <ResponseField name="reorderPoint" type="number">
+    Minimum quantity before reorder
+  </ResponseField>
+  
+  <ResponseField name="reorderQuantity" type="number">
+    Quantity to order when restocking
+  </ResponseField>
+  
+  <ResponseField name="status" type="string">
+    Inventory status: `active`, `low_stock`, `out_of_stock`, `discontinued`
+  </ResponseField>
+  
+  <ResponseField name="expirationDate" type="string">
+    Product expiration date (ISO 8601)
+  </ResponseField>
+  
+  <ResponseField name="createdAt" type="string">
+    Creation timestamp (ISO 8601)
+  </ResponseField>
+  
+  <ResponseField name="updatedAt" type="string">
+    Last update timestamp (ISO 8601)
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="pagination" type="object">
+  Pagination information
+  
+  <ResponseField name="page" type="number">
+    Current page
+  </ResponseField>
+  
+  <ResponseField name="limit" type="number">
+    Items per page
+  </ResponseField>
+  
+  <ResponseField name="total" type="number">
+    Total number of items
+  </ResponseField>
+  
+  <ResponseField name="totalPages" type="number">
+    Total number of pages
+  </ResponseField>
+</ResponseField>
+
+```json Response Example
+{
+  "success": true,
+  "data": [
+    {
+      "id": "inv_123456",
+      "sku": "SYN-SEED-001",
+      "barcode": "8901234567890",
+      "name": "NK603 Corn Seed",
+      "description": "Genetically modified corn seed resistant to glyphosate",
+      "category": "seeds",
+      "warehouse": {
+        "code": "WH001",
+        "name": "Central Distribution Center",
+        "location": "Des Moines, IA"
+      },
+      "quantity": {
+        "available": 15000,
+        "reserved": 2000,
+        "total": 17000
+      },
+      "location": "A-12-3",
+      "unit": "kg",
+      "reorderPoint": 5000,
+      "reorderQuantity": 10000,
+      "status": "active",
+      "expirationDate": "2027-12-31T00:00:00Z",
+      "createdAt": "2025-06-15T08:00:00Z",
+      "updatedAt": "2026-03-12T09:15:00Z"
+    },
+    {
+      "id": "inv_123457",
+      "sku": "SYN-FERT-002",
+      "barcode": "8901234567891",
+      "name": "Atrazine 4L Herbicide",
+      "description": "Pre and post-emergence herbicide for broadleaf control",
+      "category": "pesticides",
+      "warehouse": {
+        "code": "WH001",
+        "name": "Central Distribution Center",
+        "location": "Des Moines, IA"
+      },
+      "quantity": {
+        "available": 3500,
+        "reserved": 500,
+        "total": 4000
+      },
+      "location": "B-08-1",
+      "unit": "liters",
+      "reorderPoint": 2000,
+      "reorderQuantity": 5000,
+      "status": "low_stock",
+      "expirationDate": "2028-06-30T00:00:00Z",
+      "createdAt": "2025-03-20T10:30:00Z",
+      "updatedAt": "2026-03-11T14:22:00Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 1247,
+    "totalPages": 63
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T10:30:00Z",
+    "requestId": "req_abc123"
+  }
+}
+```
+
+## Get Inventory Item
+
+Retrieve detailed information about a specific inventory item.
+
+### Endpoint
+
+```http
+GET /api/v1/inventory/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  Inventory item ID
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET https://api.syngenta-wms.com/api/v1/inventory/inv_123456 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  `https://api.syngenta-wms.com/api/v1/inventory/${itemId}`,
+  {
+    headers: {
+      'Authorization': `Bearer ${accessToken}`
+    }
+  }
+);
+
+const item = await response.json();
+```
+
+```python Python
+response = requests.get(
+    f'https://api.syngenta-wms.com/api/v1/inventory/{item_id}',
+    headers={'Authorization': f'Bearer {access_token}'}
+)
+
+item = response.json()['data']
+```
+
+</CodeGroup>
+
+### Response
+
+Returns a single inventory item object with the same structure as the list endpoint.
+
+## Create Inventory Item
+
+Add a new product to the inventory system.
+
+### Endpoint
+
+```http
+POST /api/v1/inventory
+```
+
+### Request Body
+
+<ParamField body="sku" type="string" required>
+  Stock Keeping Unit (must be unique)
+</ParamField>
+
+<ParamField body="barcode" type="string">
+  Product barcode
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Product name
+</ParamField>
+
+<ParamField body="description" type="string">
+  Product description
+</ParamField>
+
+<ParamField body="category" type="string" required>
+  Product category
+</ParamField>
+
+<ParamField body="warehouse" type="string" required>
+  Warehouse code
+</ParamField>
+
+<ParamField body="quantity" type="number" required>
+  Initial quantity
+</ParamField>
+
+<ParamField body="location" type="string">
+  Storage location within warehouse
+</ParamField>
+
+<ParamField body="unit" type="string" required>
+  Unit of measurement
+</ParamField>
+
+<ParamField body="reorderPoint" type="number">
+  Minimum quantity before reorder
+</ParamField>
+
+<ParamField body="reorderQuantity" type="number">
+  Quantity to order when restocking
+</ParamField>
+
+<ParamField body="expirationDate" type="string">
+  Product expiration date (ISO 8601)
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api.syngenta-wms.com/api/v1/inventory \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "sku": "SYN-PEST-003",
+    "barcode": "8901234567892",
+    "name": "Force 3G Insecticide",
+    "description": "Soil insecticide for corn rootworm control",
+    "category": "pesticides",
+    "warehouse": "WH001",
+    "quantity": 8000,
+    "location": "C-15-2",
+    "unit": "kg",
+    "reorderPoint": 3000,
+    "reorderQuantity": 6000,
+    "expirationDate": "2029-12-31T00:00:00Z"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.syngenta-wms.com/api/v1/inventory', {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${accessToken}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    sku: 'SYN-PEST-003',
+    barcode: '8901234567892',
+    name: 'Force 3G Insecticide',
+    description: 'Soil insecticide for corn rootworm control',
+    category: 'pesticides',
+    warehouse: 'WH001',
+    quantity: 8000,
+    location: 'C-15-2',
+    unit: 'kg',
+    reorderPoint: 3000,
+    reorderQuantity: 6000,
+    expirationDate: '2029-12-31T00:00:00Z'
+  })
+});
+
+const newItem = await response.json();
+```
+
+```python Python
+data = {
+    'sku': 'SYN-PEST-003',
+    'barcode': '8901234567892',
+    'name': 'Force 3G Insecticide',
+    'description': 'Soil insecticide for corn rootworm control',
+    'category': 'pesticides',
+    'warehouse': 'WH001',
+    'quantity': 8000,
+    'location': 'C-15-2',
+    'unit': 'kg',
+    'reorderPoint': 3000,
+    'reorderQuantity': 6000,
+    'expirationDate': '2029-12-31T00:00:00Z'
+}
+
+response = requests.post(
+    'https://api.syngenta-wms.com/api/v1/inventory',
+    headers={'Authorization': f'Bearer {access_token}'},
+    json=data
+)
+
+new_item = response.json()['data']
+```
+
+</CodeGroup>
+
+### Response
+
+Returns the created inventory item object with status code `201`.
+
+<Note>
+  Creating an inventory item automatically generates an initial stock movement record for auditing purposes.
+</Note>
+
+## Update Inventory Item
+
+Update an existing inventory item's information.
+
+### Endpoint
+
+```http
+PUT /api/v1/inventory/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  Inventory item ID
+</ParamField>
+
+### Request Body
+
+All fields are optional. Only include fields you want to update.
+
+<ParamField body="name" type="string">
+  Product name
+</ParamField>
+
+<ParamField body="description" type="string">
+  Product description
+</ParamField>
+
+<ParamField body="category" type="string">
+  Product category
+</ParamField>
+
+<ParamField body="location" type="string">
+  Storage location within warehouse
+</ParamField>
+
+<ParamField body="reorderPoint" type="number">
+  Minimum quantity before reorder
+</ParamField>
+
+<ParamField body="reorderQuantity" type="number">
+  Quantity to order when restocking
+</ParamField>
+
+<ParamField body="status" type="string">
+  Inventory status: `active`, `discontinued`
+</ParamField>
+
+<Warning>
+  Quantity cannot be updated directly. Use the adjustment endpoint to modify stock levels.
+</Warning>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X PUT https://api.syngenta-wms.com/api/v1/inventory/inv_123456 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "location": "A-15-4",
+    "reorderPoint": 6000,
+    "reorderQuantity": 12000
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch(
+  `https://api.syngenta-wms.com/api/v1/inventory/${itemId}`,
+  {
+    method: 'PUT',
+    headers: {
+      'Authorization': `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      location: 'A-15-4',
+      reorderPoint: 6000,
+      reorderQuantity: 12000
+    })
+  }
+);
+
+const updatedItem = await response.json();
+```
+
+```python Python
+data = {
+    'location': 'A-15-4',
+    'reorderPoint': 6000,
+    'reorderQuantity': 12000
+}
+
+response = requests.put(
+    f'https://api.syngenta-wms.com/api/v1/inventory/{item_id}',
+    headers={'Authorization': f'Bearer {access_token}'},
+    json=data
+)
+
+updated_item = response.json()['data']
+```
+
+</CodeGroup>
+
+### Response
+
+Returns the updated inventory item object.
+
+## Adjust Inventory Quantity
+
+Adjust the quantity of an inventory item (increase or decrease stock).
+
+### Endpoint
+
+```http
+POST /api/v1/inventory/{id}/adjust
+```
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  Inventory item ID
+</ParamField>
+
+### Request Body
+
+<ParamField body="type" type="string" required>
+  Adjustment type: `add`, `remove`, `set`
+</ParamField>
+
+<ParamField body="quantity" type="number" required>
+  Quantity to adjust (positive number)
+</ParamField>
+
+<ParamField body="reason" type="string" required>
+  Reason for adjustment: `received`, `damaged`, `expired`, `theft`, `correction`, `return`, `other`
+</ParamField>
+
+<ParamField body="notes" type="string">
+  Additional notes about the adjustment
+</ParamField>
+
+<ParamField body="reference" type="string">
+  Reference number (e.g., PO number, return authorization)
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api.syngenta-wms.com/api/v1/inventory/inv_123456/adjust \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "add",
+    "quantity": 5000,
+    "reason": "received",
+    "notes": "New shipment received from supplier",
+    "reference": "PO-2026-001234"
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch(
+  `https://api.syngenta-wms.com/api/v1/inventory/${itemId}/adjust`,
+  {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      type: 'add',
+      quantity: 5000,
+      reason: 'received',
+      notes: 'New shipment received from supplier',
+      reference: 'PO-2026-001234'
+    })
+  }
+);
+
+const adjustment = await response.json();
+```
+
+```python Python
+data = {
+    'type': 'add',
+    'quantity': 5000,
+    'reason': 'received',
+    'notes': 'New shipment received from supplier',
+    'reference': 'PO-2026-001234'
+}
+
+response = requests.post(
+    f'https://api.syngenta-wms.com/api/v1/inventory/{item_id}/adjust',
+    headers={'Authorization': f'Bearer {access_token}'},
+    json=data
+)
+
+adjustment = response.json()['data']
+```
+
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "adj_789012",
+    "inventoryId": "inv_123456",
+    "type": "add",
+    "quantity": 5000,
+    "previousQuantity": 17000,
+    "newQuantity": 22000,
+    "reason": "received",
+    "notes": "New shipment received from supplier",
+    "reference": "PO-2026-001234",
+    "performedBy": {
+      "id": "usr_123456",
+      "name": "John Doe"
+    },
+    "createdAt": "2026-03-12T10:45:00Z"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T10:45:00Z",
+    "requestId": "req_xyz789"
+  }
+}
+```
+
+<Note>
+  All quantity adjustments are logged in the inventory movement history for complete audit trails.
+</Note>
+
+## Get Inventory Movement History
+
+Retrieve the movement history for an inventory item.
+
+### Endpoint
+
+```http
+GET /api/v1/inventory/{id}/movements
+```
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  Inventory item ID
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number
+</ParamField>
+
+<ParamField query="limit" type="integer" default="20">
+  Items per page
+</ParamField>
+
+<ParamField query="startDate" type="string">
+  Filter movements from this date (ISO 8601)
+</ParamField>
+
+<ParamField query="endDate" type="string">
+  Filter movements until this date (ISO 8601)
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET "https://api.syngenta-wms.com/api/v1/inventory/inv_123456/movements?page=1&limit=10" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  `https://api.syngenta-wms.com/api/v1/inventory/${itemId}/movements?page=1&limit=10`,
+  {
+    headers: {
+      'Authorization': `Bearer ${accessToken}`
+    }
+  }
+);
+
+const movements = await response.json();
+```
+
+```python Python
+response = requests.get(
+    f'https://api.syngenta-wms.com/api/v1/inventory/{item_id}/movements',
+    headers={'Authorization': f'Bearer {access_token}'},
+    params={'page': 1, 'limit': 10}
+)
+
+movements = response.json()['data']
+```
+
+</CodeGroup>
+
+### Response
+
+Returns a paginated list of inventory movements with details about each adjustment.
+
+## Delete Inventory Item
+
+Delete an inventory item from the system.
+
+### Endpoint
+
+```http
+DELETE /api/v1/inventory/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  Inventory item ID
+</ParamField>
+
+<Warning>
+  Deleting an inventory item is permanent and cannot be undone. Consider setting status to `discontinued` instead.
+</Warning>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X DELETE https://api.syngenta-wms.com/api/v1/inventory/inv_123456 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  `https://api.syngenta-wms.com/api/v1/inventory/${itemId}`,
+  {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${accessToken}`
+    }
+  }
+);
+```
+
+```python Python
+response = requests.delete(
+    f'https://api.syngenta-wms.com/api/v1/inventory/{item_id}',
+    headers={'Authorization': f'Bearer {access_token}'}
+)
+```
+
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Inventory item deleted successfully",
+    "id": "inv_123456"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T11:00:00Z",
+    "requestId": "req_delete1"
+  }
+}
+```
+
+## Error Responses
+
+### Insufficient Stock
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INSUFFICIENT_STOCK",
+    "message": "Cannot remove 10000 units. Only 5000 available.",
+    "details": {
+      "requested": 10000,
+      "available": 5000
+    }
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T10:30:00Z",
+    "requestId": "req_error1"
+  }
+}
+```
+
+### Duplicate SKU
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "DUPLICATE_RESOURCE",
+    "message": "An inventory item with SKU 'SYN-SEED-001' already exists"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T10:30:00Z",
+    "requestId": "req_error2"
+  }
+}
+```

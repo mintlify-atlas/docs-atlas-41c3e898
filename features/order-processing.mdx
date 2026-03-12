@@ -1,0 +1,792 @@
+---
+title: 'Order Processing'
+description: 'Automated order fulfillment workflow and processing capabilities'
+icon: 'box'
+---
+
+## Overview
+
+The Order Processing system streamlines the entire order fulfillment workflow from order receipt to shipment. Built on Next.js 15+ with TypeScript, it automates picking, packing, and shipping operations while maintaining real-time inventory accuracy.
+
+<Note>
+  Order processing automatically updates inventory levels and triggers stock tracking alerts throughout the fulfillment workflow.
+</Note>
+
+## Order Lifecycle
+
+<Steps>
+  <Step title="Order Receipt">
+    Orders enter the system through multiple channels:
+    - Direct entry in warehouse management system
+    - API integration from e-commerce platforms
+    - EDI from enterprise customers
+    - Manual upload via CSV/Excel
+    - Email-to-order automation
+  </Step>
+  
+  <Step title="Order Validation">
+    Automatic validation checks:
+    - Customer account status
+    - Product availability
+    - Credit limits and payment terms
+    - Shipping address validation
+    - Special handling requirements
+  </Step>
+  
+  <Step title="Inventory Allocation">
+    System automatically:
+    - Reserves inventory for the order
+    - Optimizes pick location selection
+    - Applies FIFO/FEFO/LIFO logic
+    - Considers batch and lot requirements
+    - Updates available quantity
+  </Step>
+  
+  <Step title="Pick Generation">
+    Creates optimized picking instructions:
+    - Groups orders for batch picking
+    - Sequences locations for efficiency
+    - Generates pick lists and labels
+    - Routes to appropriate zones
+    - Assigns to warehouse staff
+  </Step>
+  
+  <Step title="Picking Execution">
+    Warehouse staff:
+    - Scan pick list barcode
+    - Follow optimized route
+    - Scan each item and location
+    - Confirm quantities
+    - Flag any discrepancies
+  </Step>
+  
+  <Step title="Packing">
+    Packing station operations:
+    - Scan order for packing
+    - Verify items against pick list
+    - Select appropriate packaging
+    - Add packing materials
+    - Print shipping labels
+    - Generate packing slip
+  </Step>
+  
+  <Step title="Quality Check">
+    Optional quality verification:
+    - Inspect product condition
+    - Verify quantities
+    - Check special requirements
+    - Photograph high-value orders
+    - Sign-off by supervisor
+  </Step>
+  
+  <Step title="Shipping">
+    Final shipment stage:
+    - Scan for shipment
+    - Assign carrier and tracking number
+    - Update order status to shipped
+    - Send customer notification
+    - Generate shipping manifest
+  </Step>
+</Steps>
+
+## Order Management Dashboard
+
+<CardGroup cols={2}>
+  <Card title="Open Orders" icon="folder-open">
+    View all orders awaiting fulfillment with priority indicators
+  </Card>
+  <Card title="In Progress" icon="spinner">
+    Track orders currently being picked or packed
+  </Card>
+  <Card title="Ready to Ship" icon="truck">
+    Orders packed and awaiting carrier pickup
+  </Card>
+  <Card title="Shipped Today" icon="check">
+    Completed orders with tracking information
+  </Card>
+</CardGroup>
+
+### Dashboard Features
+
+```typescript
+// Order dashboard data structure
+interface OrderDashboard {
+  summary: {
+    totalOrders: number;
+    pendingPicking: number;
+    inPicking: number;
+    inPacking: number;
+    readyToShip: number;
+    shippedToday: number;
+  };
+  performance: {
+    ordersPerHour: number;
+    averagePickTime: number; // minutes
+    averagePackTime: number; // minutes
+    pickingAccuracy: number; // percentage
+    onTimeShipment: number; // percentage
+  };
+  alerts: {
+    backorders: number;
+    expeditedOrders: number;
+    problemOrders: number;
+    awaitingInventory: number;
+  };
+}
+```
+
+## Order Types
+
+<Tabs>
+  <Tab title="Standard Orders">
+    **Characteristics**:
+    - Regular processing priority
+    - Standard shipping timeframe
+    - Single delivery address
+    - No special handling required
+    
+    **Processing Time**: Same day if received before 2 PM
+    
+    **Workflow**: Automatic routing through standard fulfillment process
+  </Tab>
+  
+  <Tab title="Expedited Orders">
+    **Characteristics**:
+    - High priority processing
+    - Rush shipping required
+    - Visual priority indicators
+    - Dedicated fulfillment team
+    
+    **Processing Time**: Within 2 hours of receipt
+    
+    **Special Features**:
+    - Jump to front of pick queue
+    - Express packing station
+    - Real-time status updates
+    - Supervisor notification
+  </Tab>
+  
+  <Tab title="Bulk Orders">
+    **Characteristics**:
+    - Large quantities
+    - Multiple pallets
+    - Freight shipping
+    - Special handling equipment
+    
+    **Processing Approach**:
+    - Full pallet picking when possible
+    - Forklift operations
+    - Pallet wrapping and securing
+    - Freight carrier coordination
+    - Advanced shipping notice (ASN)
+  </Tab>
+  
+  <Tab title="Hazmat Orders">
+    **Characteristics**:
+    - Hazardous materials
+    - Regulatory compliance required
+    - Special packaging and labeling
+    - Certified handlers only
+    
+    **Compliance Requirements**:
+    - Proper classification and labeling
+    - Compatible material grouping
+    - Safety data sheet (SDS) included
+    - Carrier certification verification
+    - Documentation and manifesting
+  </Tab>
+</Tabs>
+
+## Picking Operations
+
+### Pick Strategies
+
+<AccordionGroup>
+  <Accordion title="Single Order Picking">
+    **Method**: One order at a time
+    
+    **Best For**:
+    - Expedited orders
+    - Large orders (>20 lines)
+    - Special handling requirements
+    - Training new staff
+    
+    **Advantages**:
+    - Simple and accurate
+    - No sorting required
+    - Clear responsibility
+    - Easy to track
+    
+    **Disadvantages**:
+    - Less efficient travel
+    - More total travel time
+    - Lower picks per hour
+  </Accordion>
+  
+  <Accordion title="Batch Picking">
+    **Method**: Multiple orders simultaneously
+    
+    **Best For**:
+    - Small orders (less than 10 lines)
+    - Similar items across orders
+    - Standard products
+    - High volume periods
+    
+    **Implementation**:
+    ```typescript
+    interface BatchPick {
+      batchId: string;
+      orders: string[]; // Order IDs
+      totalLines: number;
+      route: PickLocation[];
+      assignedTo: string;
+      status: 'pending' | 'picking' | 'sorting' | 'complete';
+    }
+    
+    interface PickLocation {
+      location: string;
+      sequence: number;
+      items: {
+        sku: string;
+        totalQuantity: number;
+        orders: { orderId: string; quantity: number; }[];
+      }[];
+    }
+    ```
+    
+    **Advantages**:
+    - Efficient travel routing
+    - Higher picks per hour
+    - Better space utilization
+    - Reduced labor cost
+    
+    **Considerations**:
+    - Requires sorting after picking
+    - More complex process
+    - Potential for mixing orders
+  </Accordion>
+  
+  <Accordion title="Zone Picking">
+    **Method**: Different pickers handle different zones
+    
+    **Best For**:
+    - Large warehouses
+    - Product specialization
+    - Concurrent picking
+    - High order volumes
+    
+    **Zone Configuration**:
+    - Zone A: Agricultural chemicals (certified handlers)
+    - Zone B: Seeds and biologicals
+    - Zone C: Equipment and supplies
+    - Zone D: Slow-moving items
+    
+    **Process Flow**:
+    1. Order released to all relevant zones
+    2. Each zone picks their items
+    3. Items converge at consolidation point
+    4. Complete order proceeds to packing
+    
+    **Advantages**:
+    - Picker expertise in zone
+    - Parallel processing
+    - Faster total pick time
+    - Scalable for large operations
+  </Accordion>
+  
+  <Accordion title="Wave Picking">
+    **Method**: Orders released in scheduled waves
+    
+    **Best For**:
+    - Scheduled carrier pickups
+    - Shipping cutoff times
+    - Resource optimization
+    - Predictable workflows
+    
+    **Wave Schedule Example**:
+    - Wave 1 (8:00 AM): Overnight orders for AM truck
+    - Wave 2 (10:00 AM): Priority orders for expedited shipping
+    - Wave 3 (1:00 PM): Standard orders for PM truck
+    - Wave 4 (3:00 PM): Late orders for next-day processing
+    
+    **Configuration**:
+    - Automatic wave release based on schedule
+    - Manual wave creation for special needs
+    - Wave prioritization rules
+    - Resource allocation per wave
+  </Accordion>
+</AccordionGroup>
+
+### Pick List Generation
+
+<Note>
+  The system automatically generates optimized pick lists using the warehouse layout and historical movement patterns.
+</Note>
+
+**Optimization Factors**:
+- Shortest travel distance
+- Logical pick sequence (left to right, top to bottom)
+- Heavy items picked last
+- Fragile items picked separately
+- Temperature-controlled items grouped
+- Hazmat separation rules
+
+### Mobile Picking Interface
+
+Built with responsive design for warehouse tablets and smartphones:
+
+```typescript
+// Mobile picking component structure
+interface PickListItem {
+  sequence: number;
+  sku: string;
+  description: string;
+  location: string;
+  quantityRequired: number;
+  quantityPicked: number;
+  imageUrl?: string;
+  notes?: string;
+  verified: boolean;
+}
+
+// Real-time pick validation
+function PickingScreen() {
+  const [currentItem, setCurrentItem] = useState<PickListItem>();
+  
+  const handleScan = (barcode: string) => {
+    // Verify scanned item matches expected SKU
+    if (barcode === currentItem?.sku) {
+      // Prompt for quantity confirmation
+      // Update pick status
+      // Move to next item
+    } else {
+      // Show error and require correction
+    }
+  };
+  
+  return (
+    // Optimized mobile UI using shadcn/ui components
+  );
+}
+```
+
+## Packing Operations
+
+### Smart Packing
+
+Intelligent packaging recommendations:
+
+<CardGroup cols={2}>
+  <Card title="Box Selection" icon="box-open">
+    Auto-suggests optimal box size based on items and dimensions
+  </Card>
+  <Card title="Material Optimization" icon="leaf">
+    Minimizes packaging material while ensuring protection
+  </Card>
+  <Card title="Weight Verification" icon="scale-balanced">
+    Compares actual vs. expected weight for accuracy
+  </Card>
+  <Card title="Compliance Checking" icon="shield-check">
+    Ensures regulatory labels and documentation included
+  </Card>
+</CardGroup>
+
+### Packing Station Workflow
+
+1. **Receive Order**: Scan order or pick list barcode
+2. **Verify Contents**: 
+   - Display expected items on screen
+   - Scan each item for verification
+   - System checks against pick list
+   - Flag any discrepancies immediately
+3. **Select Packaging**:
+   - System recommends box size
+   - Scan box barcode to confirm
+   - Add appropriate cushioning
+   - Use sustainable materials when possible
+4. **Pack Items**:
+   - Place items carefully
+   - Add protective materials
+   - Include packing slip
+   - Add required documentation
+5. **Seal and Label**:
+   - Close and secure package
+   - Weigh package
+   - Print and apply shipping label
+   - Print and apply compliance labels
+6. **Final Scan**: Scan package to complete
+
+<Warning>
+  Always verify the actual package weight matches the expected weight within tolerance. Large discrepancies may indicate missing or incorrect items.
+</Warning>
+
+### Packing Materials Management
+
+```typescript
+// Packing materials tracking
+interface PackingMaterial {
+  id: string;
+  type: 'box' | 'envelope' | 'tube' | 'pallet';
+  size: string;
+  dimensions: { length: number; width: number; height: number; };
+  maxWeight: number;
+  cost: number;
+  stockLevel: number;
+  reorderPoint: number;
+  sustainable: boolean;
+}
+```
+
+Track usage and costs:
+- Material consumption by order type
+- Cost per shipment
+- Sustainability metrics
+- Reorder alerts for supplies
+
+## Shipping Integration
+
+### Carrier Integration
+
+Seamless integration with major carriers:
+
+<Tabs>
+  <Tab title="Rate Shopping">
+    Automatically compare rates across carriers:
+    
+    - Real-time rate quotes
+    - Service level comparison
+    - Delivery time estimates
+    - Insurance costs
+    - Special service fees
+    - Total cost calculation
+    
+    Select best option based on:
+    - Customer preference
+    - Cost optimization
+    - Delivery deadline
+    - Package characteristics
+  </Tab>
+  
+  <Tab title="Label Generation">
+    Automated shipping label creation:
+    
+    - Carrier-specific format
+    - Tracking number assignment
+    - Barcode generation
+    - Return label option
+    - International customs forms
+    - Hazmat documentation
+    
+    Supported formats:
+    - Thermal printer (4x6)
+    - Laser printer (8.5x11)
+    - PDF for email
+    - ZPL for industrial printers
+  </Tab>
+  
+  <Tab title="Tracking">
+    Track shipments from warehouse to customer:
+    
+    - Real-time tracking updates
+    - Delivery confirmation
+    - Exception notifications
+    - Customer visibility portal
+    - Proof of delivery
+    - Signature capture
+    
+    Automatic notifications:
+    - Shipped confirmation
+    - In-transit updates
+    - Out for delivery
+    - Delivered confirmation
+    - Exception alerts
+  </Tab>
+  
+  <Tab title="Returns">
+    Streamlined return process:
+    
+    - Return authorization creation
+    - Return label generation
+    - Return tracking
+    - Receiving and inspection
+    - Refund/replacement processing
+    - Return reason analysis
+    
+    Return disposition options:
+    - Return to stock
+    - Quarantine for inspection
+    - Scrap/dispose
+    - Return to supplier
+  </Tab>
+</Tabs>
+
+## Order Status Tracking
+
+### Status Values
+
+```typescript
+type OrderStatus = 
+  | 'received'       // Order entered into system
+  | 'validated'      // Passed all validation checks
+  | 'allocated'      // Inventory reserved
+  | 'picking'        // Currently being picked
+  | 'picked'         // Picking completed
+  | 'packing'        // At packing station
+  | 'packed'         // Packing completed
+  | 'shipped'        // Carrier has package
+  | 'in_transit'     // En route to customer
+  | 'delivered'      // Successfully delivered
+  | 'cancelled'      // Order cancelled
+  | 'on_hold'        // Requires attention
+  | 'back_ordered';  // Awaiting inventory
+
+interface OrderStatusUpdate {
+  orderId: string;
+  status: OrderStatus;
+  timestamp: Date;
+  location?: string;
+  user?: string;
+  notes?: string;
+}
+```
+
+### Customer Visibility
+
+Real-time order tracking for customers:
+
+- Self-service order lookup
+- Status timeline visualization
+- Estimated delivery date
+- Carrier tracking link
+- Contact options for issues
+- Order modification requests
+
+## Performance Metrics
+
+<CardGroup cols={3}>
+  <Card title="Order Fulfillment Rate" icon="percentage">
+    % of orders shipped on time
+  </Card>
+  <Card title="Pick Accuracy" icon="bullseye">
+    % of picks without errors
+  </Card>
+  <Card title="Orders Per Hour" icon="gauge-high">
+    Productivity measurement
+  </Card>
+  <Card title="Average Pick Time" icon="clock">
+    Time from release to picked
+  </Card>
+  <Card title="Perfect Order Rate" icon="star">
+    Orders with no errors or issues
+  </Card>
+  <Card title="Cost Per Order" icon="dollar-sign">
+    Total fulfillment cost
+  </Card>
+</CardGroup>
+
+### Performance Dashboard
+
+Real-time performance monitoring:
+
+- Individual picker performance
+- Team performance comparisons
+- Trend analysis (daily, weekly, monthly)
+- Goal tracking and achievement
+- Bottleneck identification
+- Continuous improvement opportunities
+
+## Advanced Features
+
+### Back Order Management
+
+<Accordion title="Partial Fulfillment">
+  Handle orders when some items are unavailable:
+  
+  **Options**:
+  1. **Ship Complete**: Hold entire order until all items available
+  2. **Ship Partial**: Send available items now, back order rest
+  3. **Cancel Unavailable**: Remove unavailable items from order
+  4. **Substitute Items**: Offer alternative products
+  
+  **Customer Preferences**:
+  - Set default handling per customer
+  - Allow order-specific instructions
+  - Communicate options clearly
+  - No surprise charges for split shipments
+</Accordion>
+
+### Order Consolidation
+
+<Accordion title="Multi-Order Shipments">
+  Combine multiple orders for same customer:
+  
+  **Benefits**:
+  - Reduced shipping costs
+  - Environmental benefits
+  - Fewer deliveries for customer
+  - Better packaging efficiency
+  
+  **Rules Engine**:
+  ```typescript
+  interface ConsolidationRule {
+    enabled: boolean;
+    timeWindow: number; // hours
+    sameShippingAddress: boolean;
+    sameShippingMethod: boolean;
+    maxCombinedWeight: number;
+    customerApprovalRequired: boolean;
+  }
+  ```
+  
+  **Process**:
+  1. Identify eligible orders
+  2. Group orders meeting criteria
+  3. Create consolidated pick list
+  4. Pack as single shipment
+  5. Update all order records
+  6. Generate combined invoice if needed
+</Accordion>
+
+### Drop Shipping
+
+<Accordion title="Supplier Direct Ship">
+  Send orders directly from supplier to customer:
+  
+  **Workflow**:
+  1. Receive order for drop ship item
+  2. Validate customer and product
+  3. Auto-generate PO to supplier
+  4. Include customer shipping details
+  5. Supplier ships directly to customer
+  6. Receive tracking from supplier
+  7. Update customer with tracking
+  8. Mark order as fulfilled
+  
+  **Integration Requirements**:
+  - Supplier API or EDI connection
+  - Automated PO transmission
+  - Tracking number capture
+  - Inventory availability sync
+  - Returns coordination
+</Accordion>
+
+## Best Practices
+
+### Accuracy Optimization
+
+1. **Mandatory Barcode Scanning**: Eliminate manual entry errors
+2. **Dual Verification**: Second check for high-value orders
+3. **Weight Verification**: Compare actual vs. expected weight
+4. **Photo Documentation**: Capture images before sealing package
+5. **Automated Checks**: System validation at each step
+6. **Root Cause Analysis**: Investigate all errors immediately
+7. **Continuous Training**: Regular refresher training for staff
+
+### Speed Optimization
+
+<Note>
+  Optimize for both speed and accuracy - never sacrifice accuracy for speed.
+</Note>
+
+**Strategies**:
+- Optimize warehouse layout for common picks
+- Use zone picking for large operations
+- Implement wave picking for scheduled shipments
+- Pre-stage packing materials
+- Batch similar orders
+- Use mobile devices for picking
+- Streamline packing stations
+- Pre-print labels during picking
+
+### Quality Control
+
+<AccordionGroup>
+  <Accordion title="Receiving Inspection">
+    Verify quality of products received:
+    - Visual inspection for damage
+    - Quantity verification
+    - Expiration date check
+    - Batch/lot number recording
+    - Quality hold if issues found
+    - Documentation of defects
+  </Accordion>
+  
+  <Accordion title="Pick Quality">
+    Ensure accurate picking:
+    - Barcode scan verification
+    - Quantity double-check
+    - Image capture if uncertain
+    - Supervisor alert for discrepancies
+    - Re-count for high-value items
+    - Audit random picks
+  </Accordion>
+  
+  <Accordion title="Pack Quality">
+    Verify proper packing:
+    - All items present and correct
+    - Appropriate packaging used
+    - Adequate protective materials
+    - All labels applied correctly
+    - Weight within expected range
+    - Documentation included
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Order stuck in picking">
+    **Symptom**: Order shows as picking for extended period
+    
+    **Solutions**:
+    1. Locate assigned picker and check status
+    2. Verify all items are in stock and located
+    3. Check for partial picks or holds
+    4. Review any exception notes
+    5. Reassign to different picker if needed
+    6. Check for system sync issues
+  </Accordion>
+  
+  <Accordion title="Inventory not allocating">
+    **Symptom**: System won't allocate inventory to order
+    
+    **Solutions**:
+    1. Verify inventory is not on hold or quarantined
+    2. Check for existing allocations to other orders
+    3. Review minimum order quantities or lot sizes
+    4. Verify location is active and accessible
+    5. Check for batch/lot restrictions
+    6. Refresh inventory data
+  </Accordion>
+  
+  <Accordion title="Shipping label won't print">
+    **Symptom**: Label generation fails or prints incorrectly
+    
+    **Solutions**:
+    1. Verify carrier integration is active
+    2. Check printer connection and status
+    3. Validate shipping address format
+    4. Review package weight and dimensions
+    5. Check for special service incompatibilities
+    6. Verify account status with carrier
+    7. Try regenerating label
+    8. Use manual entry as fallback
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Inventory Management" icon="boxes-stacked" href="/features/inventory-management">
+    Understand how orders affect inventory
+  </Card>
+  <Card title="Stock Tracking" icon="chart-line" href="/features/stock-tracking">
+    Monitor stock levels during order processing
+  </Card>
+  <Card title="Reporting & Analytics" icon="chart-bar" href="/features/reporting-analytics">
+    Analyze order processing performance
+  </Card>
+  <Card title="Dashboard Guide" icon="gauge" href="/guides/dashboard">
+    Learn to use the order management dashboard
+  </Card>
+</CardGroup>

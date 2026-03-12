@@ -1,0 +1,525 @@
+---
+title: 'Real-Time Updates'
+description: 'Learn how real-time data synchronization works in the Syngenta Warehouse Management System and how to leverage it for optimal operations'
+icon: 'signal'
+---
+
+## Overview
+
+The Syngenta Warehouse Management System uses real-time data synchronization to ensure all users see the most current information instantly. Whether you're tracking inventory movements, monitoring order status, or collaborating with team members, real-time updates keep everyone on the same page.
+
+<Info>
+  Real-time updates are powered by advanced WebSocket technology and Server-Sent Events, providing instant data synchronization across all connected devices.
+</Info>
+
+## How Real-Time Updates Work
+
+The system uses a multi-layered approach to deliver real-time data:
+
+### Technology Stack
+
+**Next.js 15+ with React Server Components**
+- Server-side rendering for fast initial page loads
+- Client-side hydration for interactive features
+- Optimistic updates for instant user feedback
+
+**next-themes Integration**
+- Seamless theme switching (light/dark modes)
+- No flash of unstyled content
+- Preference persistence across sessions
+
+**WebSocket Connections**
+- Persistent bidirectional communication
+- Sub-second latency for data updates
+- Automatic reconnection on network issues
+
+**Server-Sent Events (SSE)**
+- One-way server-to-client updates
+- Fallback for environments blocking WebSockets
+- Lower resource usage for read-only data
+
+<Note>
+  The system automatically chooses the best connection method based on your network environment and browser capabilities.
+</Note>
+
+## Real-Time Features
+
+### Live Inventory Updates
+
+See inventory changes as they happen:
+
+<Steps>
+  <Step title="Stock Level Changes">
+    When inventory is received, picked, or adjusted by any user:
+    - Stock counts update instantly on all devices
+    - Visual indicators show what changed (green pulse for increases, red for decreases)
+    - Notification appears if you're viewing the affected item
+  </Step>
+
+  <Step title="Location Updates">
+    Track items as they move through the warehouse:
+    - Real-time location changes
+    - Movement history timeline
+    - "In transit" status for items being moved
+  </Step>
+
+  <Step title="Availability Status">
+    Know immediately when stock status changes:
+    - Items going out of stock
+    - Replenishment arrivals
+    - Reserved vs. available quantities
+  </Step>
+</Steps>
+
+### Live Order Tracking
+
+Monitor order progress in real-time:
+
+**Order Status Updates**
+- Created → Processing → Picking → Packing → Shipped
+- Each status change propagates instantly to all users
+- Timeline view shows progression with timestamps
+
+**Collaborative Order Processing**
+- See when teammates are working on the same order
+- Prevent duplicate work with "currently editing" indicators
+- Real-time picker location tracking (with GPS-enabled devices)
+
+**Fulfillment Metrics**
+- Live updates on pick rates and efficiency
+- Instant notification when orders are completed
+- Real-time shipping label generation
+
+<Warning>
+  If multiple users attempt to modify the same order simultaneously, the system will prevent conflicts and notify users of concurrent changes.
+</Warning>
+
+### Live Dashboard Metrics
+
+Your dashboard updates continuously without refreshing:
+
+**Metric Cards**
+- Inventory levels refresh every 30 seconds
+- Order counts update instantly when orders are created/completed
+- Performance indicators recalculate in real-time
+
+**Interactive Charts**
+- Line charts update with new data points as events occur
+- Bar charts animate to show changes
+- Pie charts re-slice when proportions change
+
+**Activity Feed**
+- Live stream of warehouse activities
+- User actions appear in real-time
+- Filterable by user, action type, or time range
+
+### Team Collaboration Features
+
+**User Presence Indicators**
+- See who's currently online (green dot next to username)
+- View what area of the system teammates are working in
+- "Last seen" timestamps for offline users
+
+**Task Assignment Notifications**
+- Instant alerts when tasks are assigned to you
+- Real-time updates when task status changes
+- Notification badges update immediately
+
+**Approval Workflows**
+- Managers see approval requests instantly
+- Requesters notified immediately when approvals are granted/denied
+- No need to refresh or check back later
+
+## Connection Status Indicators
+
+The system provides clear visual feedback about your connection:
+
+### Status Icons
+
+**Connected (Green Dot)**
+- Real-time updates active
+- Data is current within the last 30 seconds
+- All features fully functional
+
+**Syncing (Yellow Pulse)**
+- Connection temporarily interrupted
+- Attempting to reconnect
+- Local changes queued for sync
+
+**Offline (Gray Dot)**
+- No connection to server
+- Offline mode active
+- Limited functionality available
+
+**Error (Red Dot)**
+- Connection failed
+- Cannot sync data
+- Action required (see troubleshooting)
+
+<Info>
+  Hover over the connection indicator in the header to see detailed status information, including last sync time and network quality.
+</Info>
+
+## Offline Mode
+
+When internet connection is lost, the system gracefully degrades:
+
+### Offline Capabilities
+
+**Read Access**
+- View cached inventory data
+- Access recently viewed orders
+- Review historical reports already loaded
+
+**Limited Write Operations**
+- Record stock counts (synced when reconnected)
+- Scan products for later processing
+- Create draft orders
+
+**Automatic Synchronization**
+- Changes queued locally
+- Auto-sync when connection restored
+- Conflict resolution for simultaneous edits
+
+<Warning>
+  Critical operations (approvals, shipping confirmations, stock adjustments) require an active connection and cannot be performed offline.
+</Warning>
+
+### Offline Indicators
+
+When offline:
+- Banner at top of screen: "You're offline. Changes will sync when reconnected."
+- Disabled features grayed out with tooltip explaining why
+- Local queue counter showing pending changes
+
+## Update Notifications
+
+The system uses non-intrusive notifications to keep you informed:
+
+### Notification Types
+
+**Toast Notifications** (Bottom Right)
+- Brief, auto-dismissing messages
+- Used for routine updates ("Order #1234 shipped")
+- Stack multiple notifications
+- Click to view details
+
+**Alert Banners** (Top of Page)
+- Important messages requiring attention
+- Persist until dismissed
+- Used for warnings and errors
+- Color-coded by severity:
+  - Blue (Info): General information
+  - Yellow (Warning): Attention needed
+  - Red (Error): Action required
+  - Green (Success): Confirmation
+
+**Badge Counters**
+- Numerical indicators on navigation items
+- Show count of new/unread items
+- Clear when section is viewed
+
+**Sound Alerts** (Optional)
+- Subtle notification sound for critical updates
+- Can be enabled/disabled in settings
+- Respects system notification settings
+
+<Note>
+  Notification preferences can be customized in Settings > Notifications to control which events trigger alerts.
+</Note>
+
+## Real-Time Collaboration Scenarios
+
+### Scenario 1: Concurrent Inventory Count
+
+Two users counting inventory simultaneously:
+
+<Steps>
+  <Step title="User A starts cycle count">
+    Begins counting products in Zone A. System marks zone as "count in progress."
+  </Step>
+
+  <Step title="User B sees the status">
+    Real-time indicator shows Zone A is being counted. User B chooses a different zone.
+  </Step>
+
+  <Step title="User A submits counts">
+    Data syncs instantly to server and propagates to all users.
+  </Step>
+
+  <Step title="User B sees updated inventory">
+    Stock levels refresh in real-time, reflecting User A's counts.
+  </Step>
+</Steps>
+
+### Scenario 2: Order Rush Hour
+
+Multiple orders arriving simultaneously:
+
+- Orders appear on all dashboards in real-time as they're created
+- Team lead assigns orders to pickers
+- Pickers receive instant notifications on mobile devices
+- As items are picked, inventory depletes in real-time
+- Managers see live fulfillment progress
+- Shipping team notified immediately when orders are ready to pack
+
+### Scenario 3: Low Stock Alert
+
+Automated real-time threshold monitoring:
+
+1. Stock level drops below reorder point
+2. Alert instantly appears on:
+   - Manager dashboards
+   - Inventory supervisor screens
+   - Purchasing system (via integration)
+3. Purchase order created automatically
+4. All stakeholders notified of reorder action
+5. Stock replenishment tracked in real-time
+
+## Performance Optimization
+
+Real-time updates are optimized to avoid overwhelming users:
+
+### Smart Batching
+
+- Multiple rapid changes batched into single updates
+- Prevents UI flickering from constant updates
+- Reduces network traffic and CPU usage
+
+### Selective Subscriptions
+
+- Only subscribe to data relevant to current view
+- Automatic unsubscribe when navigating away
+- Reduces bandwidth and processing overhead
+
+### Update Throttling
+
+- High-frequency updates throttled to human-perceivable rates
+- Charts update max once per second (even if data changes more often)
+- Metric cards refresh at 30-second intervals
+
+<Info>
+  The system intelligently balances real-time responsiveness with performance, ensuring smooth operation even during high-activity periods.
+</Info>
+
+## Theme Switching with Real-Time Sync
+
+The system uses `next-themes` for seamless theme management:
+
+### Theme Features
+
+**Quick Toggle**
+- Press `D` key anywhere to switch themes
+- Instant transition with no page reload
+- Theme preference saved automatically
+
+**System Integration**
+- Respects OS dark mode preference
+- "System" option follows OS theme changes
+- Updates automatically when OS theme changes
+
+**No Flash of Unstyled Content**
+- Theme applied before page render
+- Smooth transitions without jarring switches
+- Consistent styling across all components
+
+<Note>
+  Your theme preference is stored locally and syncs across browser sessions. All Syngenta brand colors adapt perfectly to both light and dark modes.
+</Note>
+
+## Customizing Update Behavior
+
+Tailor real-time updates to your preferences:
+
+### Notification Settings
+
+Navigate to **Settings > Notifications** to configure:
+
+- **Update Frequency**: Choose refresh rates (Real-time, Every 30s, Every 60s, Manual)
+- **Notification Types**: Enable/disable specific notification categories
+- **Sound Alerts**: Toggle audio notifications on/off
+- **Do Not Disturb**: Set quiet hours for non-critical notifications
+
+### Data Refresh Options
+
+- **Auto-refresh**: On/off toggle for automatic updates
+- **Pull-to-refresh**: Manual refresh by pulling down on mobile
+- **Refresh button**: Click refresh icon to force immediate update
+
+## Troubleshooting Real-Time Updates
+
+<Accordion title="Updates not appearing in real-time">
+  **Diagnostic Steps**:
+  
+  1. Check connection indicator in header (should be green)
+  2. Verify internet connection is stable
+  3. Disable browser extensions that may block WebSockets
+  4. Check if firewall/proxy is blocking real-time protocols
+  5. Try refreshing the page (Cmd/Ctrl + R)
+  6. Clear browser cache and cookies
+  
+  **Common Causes**:
+  - Corporate firewall blocking WebSocket connections
+  - VPN interference with real-time protocols
+  - Browser extensions (ad blockers, privacy tools)
+  - Outdated browser version
+  
+  **Solution**:
+  Contact IT to whitelist WebSocket connections for the warehouse system domain.
+</Accordion>
+
+<Accordion title="Connection keeps dropping">
+  **Possible Solutions**:
+  
+  - Check Wi-Fi signal strength (move closer to access point)
+  - Test network stability (run speed test)
+  - Switch to wired connection if available
+  - Reduce network congestion (close unnecessary apps/tabs)
+  - Contact IT if problem is widespread
+  
+  **Temporary Workaround**:
+  Enable "Low Bandwidth Mode" in Settings > Performance to reduce connection requirements.
+</Accordion>
+
+<Accordion title="Conflicting changes error">
+  **What it means**:
+  
+  Another user modified the same data while you were editing it.
+  
+  **Resolution Steps**:
+  
+  1. System displays both versions (yours and theirs)
+  2. Review the differences highlighted in the comparison view
+  3. Choose to:
+     - Keep your changes (overwrites their version)
+     - Accept their changes (discards your edits)
+     - Merge both (manually combine changes)
+  4. Confirm your choice to resolve the conflict
+  
+  <Warning>
+    Be cautious when overwriting others' changes. Communicate with your team to prevent data loss.
+  </Warning>
+</Accordion>
+
+<Accordion title="Notifications not appearing">
+  **Check these settings**:
+  
+  1. Browser notification permissions granted
+  2. System notifications enabled in Settings
+  3. Specific notification types not disabled
+  4. Not in "Do Not Disturb" mode
+  5. Browser is in foreground (background tabs may suppress notifications)
+  
+  **Enable browser notifications**:
+  - Chrome/Edge: Settings > Privacy > Site Settings > Notifications
+  - Firefox: Preferences > Privacy & Security > Permissions
+  - Safari: Preferences > Websites > Notifications
+</Accordion>
+
+<Accordion title="Data seems outdated">
+  **Quick Fixes**:
+  
+  1. Force refresh: Cmd/Ctrl + Shift + R
+  2. Check last sync time in connection indicator
+  3. Verify you're not in offline mode
+  4. Log out and log back in
+  5. Clear browser cache
+  
+  **If problem persists**:
+  There may be a server-side sync issue. Contact support with:
+  - Time you noticed the issue
+  - Specific data that appears outdated
+  - Screenshots if possible
+</Accordion>
+
+## Best Practices
+
+### For All Users
+
+- **Trust the system**: No need to manually refresh; updates happen automatically
+- **Monitor connection**: Glance at connection indicator periodically
+- **Sync before critical actions**: Ensure green connection status before important operations
+- **Report sync issues**: Help IT identify and fix problems early
+
+### For Mobile Users
+
+- **Maintain Wi-Fi connection**: Use warehouse Wi-Fi rather than cellular when possible
+- **Keep app in foreground**: Background apps may miss real-time updates
+- **Sync before going offline**: Ensure latest data is cached before entering dead zones
+- **Enable notifications**: Stay informed even when not actively using the app
+
+### For Managers
+
+- **Leverage real-time dashboards**: Make decisions based on current data
+- **Set up critical alerts**: Configure notifications for important thresholds
+- **Monitor team activity**: Use real-time indicators to coordinate work
+- **Review sync logs**: Check for patterns in connection issues
+
+### For Administrators
+
+- **Monitor server load**: Track real-time connection counts and performance
+- **Optimize network**: Ensure adequate bandwidth for WebSocket connections
+- **Configure firewalls**: Whitelist real-time protocols
+- **Plan for scaling**: Monitor connection growth and plan capacity
+
+## Security Considerations
+
+Real-time updates maintain the highest security standards:
+
+### Encrypted Connections
+
+- All real-time data transmitted over TLS/SSL
+- WebSocket Secure (WSS) protocol used
+- End-to-end encryption for sensitive data
+
+### Access Control
+
+- Real-time updates respect role-based permissions
+- Users only receive updates for data they can access
+- Sensitive data filtered based on user role
+
+### Audit Trail
+
+- All real-time updates logged with:
+  - User ID
+  - Timestamp
+  - Data changed
+  - Connection details
+- Audit logs available to administrators
+
+<Warning>
+  Never share your login credentials to "share" real-time updates. Each user should have their own account for proper security and auditing.
+</Warning>
+
+## Future Enhancements
+
+Upcoming real-time features in development:
+
+- Video collaboration for remote assistance
+- Real-time voice updates (voice-activated warehouse operations)
+- Predictive notifications (AI-powered alerts before issues occur)
+- Enhanced offline mode with full write capabilities
+- Real-time analytics with instant report generation
+
+<Info>
+  Feature requests and feedback help shape future updates. Use the feedback form in Settings > Help & Feedback to suggest improvements.
+</Info>
+
+## Related Resources
+
+- [Dashboard Guide](/guides/dashboard) - Understanding real-time dashboard widgets
+- [User Roles Guide](/guides/user-roles) - How permissions affect real-time data visibility
+- [Authentication Guide](/guides/authentication) - Secure access for real-time connections
+
+## Technical Support
+
+For real-time update issues:
+
+- **In-app diagnostics**: Settings > Help > Connection Diagnostics
+- **Email**: warehouse-support@syngenta.com (include connection logs)
+- **Phone**: IT Helpdesk for urgent sync issues
+- **Status Page**: Check system-wide status at status.syngenta-wms.com
+
+<Info>
+  Include your browser version, operating system, and connection indicator status when reporting real-time update issues for faster resolution.
+</Info>

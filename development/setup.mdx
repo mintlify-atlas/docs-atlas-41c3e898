@@ -1,0 +1,234 @@
+---
+title: 'Development Setup'
+description: 'Set up your local development environment for the Syngenta Warehouse Management System'
+icon: 'code'
+---
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- **Node.js** 18.0 or higher
+- **Bun** package manager (preferred)
+- **Git** for version control
+- A code editor (VS Code recommended)
+
+<Info>
+  This project uses **Bun** as the primary package manager. All commands in this documentation use `bun`, but you can also use `npm` or `yarn` if preferred.
+</Info>
+
+## Installation
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone the project repository to your local machine:
+
+    ```bash
+    git clone <repository-url>
+    cd warehouse-management-app
+    ```
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all required dependencies using your preferred package manager:
+
+    <CodeGroup>
+      ```bash bun
+      bun install
+      ```
+
+      ```bash npm
+      npm install
+      ```
+
+      ```bash yarn
+      yarn install
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Set up environment variables">
+    Create a `.env.local` file in the root directory for local environment variables:
+
+    ```bash
+    cp .env.example .env.local
+    ```
+
+    <Note>
+      Never commit sensitive data to git. The `.env.local` file is already in `.gitignore`.
+    </Note>
+  </Step>
+
+  <Step title="Start the development server">
+    Run the development server with Turbopack for faster builds:
+
+    <CodeGroup>
+      ```bash bun
+      bun run dev
+      ```
+
+      ```bash npm
+      npm run dev
+      ```
+
+      ```bash yarn
+      yarn dev
+      ```
+    </CodeGroup>
+
+    The application will be available at `http://localhost:3000`
+  </Step>
+</Steps>
+
+## Available Scripts
+
+The following scripts are available in `package.json`:
+
+<CodeGroup>
+  ```bash Development
+  bun run dev
+  ```
+
+  ```bash Build
+  bun run build
+  ```
+
+  ```bash Production
+  bun run start
+  ```
+
+  ```bash Lint
+  bun run lint
+  ```
+
+  ```bash Format
+  bun run format
+  ```
+
+  ```bash Type Check
+  bun run typecheck
+  ```
+</CodeGroup>
+
+### Script Details
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| `dev` | `next dev --turbopack` | Starts development server with Turbopack |
+| `build` | `next build` | Creates production build |
+| `start` | `next start` | Starts production server |
+| `lint` | `eslint` | Runs ESLint code analysis |
+| `format` | `prettier --write "**/*.{ts,tsx}"` | Formats TypeScript files |
+| `typecheck` | `tsc --noEmit` | Checks TypeScript types without emitting files |
+
+## Development Workflow
+
+### Before Making Changes
+
+1. **Pull latest changes** from main branch:
+   ```bash
+   git checkout main
+   git pull origin main
+   ```
+
+2. **Create a feature branch**:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+### During Development
+
+1. **Make incremental changes** and test frequently
+2. **Run type checks** to catch errors early:
+   ```bash
+   bun run typecheck
+   ```
+
+3. **Run linting** to ensure code quality:
+   ```bash
+   bun run lint
+   ```
+
+4. **Format your code** before committing:
+   ```bash
+   bun run format
+   ```
+
+### Quality Checks
+
+Before committing your code, run all quality checks:
+
+```bash
+bun run typecheck && bun run lint && bun run format
+```
+
+<Warning>
+  Always run type checks and linting before creating a pull request to ensure code quality and consistency.
+</Warning>
+
+## Editor Setup
+
+### VS Code (Recommended)
+
+Install the following extensions for the best development experience:
+
+- **ESLint** - For code linting
+- **Prettier** - For code formatting
+- **Tailwind CSS IntelliSense** - For Tailwind class suggestions
+- **TypeScript and JavaScript Language Features** - Built-in
+
+### VS Code Settings
+
+Add these settings to `.vscode/settings.json`:
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true
+  },
+  "tailwindCSS.experimental.classRegex": [
+    ["cva\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"]
+  ]
+}
+```
+
+## Troubleshooting
+
+### Port Already in Use
+
+If port 3000 is already in use, you can specify a different port:
+
+```bash
+bun run dev -- -p 3001
+```
+
+### Module Not Found
+
+If you encounter module not found errors, try:
+
+```bash
+rm -rf node_modules bun.lock
+bun install
+```
+
+### Type Errors
+
+If TypeScript shows unexpected errors, restart the TypeScript server in VS Code:
+
+1. Open Command Palette (Cmd/Ctrl + Shift + P)
+2. Type "TypeScript: Restart TS Server"
+3. Press Enter
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="System Architecture" icon="diagram-project" href="/development/architecture">
+    Learn about the application structure and architecture
+  </Card>
+  
+  <Card title="Components" icon="cube" href="/development/components">
+    Explore the UI component library
+  </Card>
+</CardGroup>

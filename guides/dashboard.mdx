@@ -1,0 +1,437 @@
+---
+title: 'Dashboard Guide'
+description: 'Navigate the Syngenta Warehouse Management System dashboard interface and understand key features and workflows'
+icon: 'grid'
+---
+
+## Overview
+
+The Syngenta Warehouse Management System dashboard is your central hub for warehouse operations. Built with Apple-inspired minimalist design principles and Syngenta's brand identity, the dashboard provides intuitive access to all system features while displaying critical information at a glance.
+
+<Info>
+  Your dashboard view is customized based on your user role. You'll only see features and data relevant to your permissions. See [User Roles Guide](/guides/user-roles) for details.
+</Info>
+
+## Dashboard Design Philosophy
+
+The interface combines Syngenta's brand identity with modern design principles:
+
+### Visual Design
+
+- **Syngenta Purple** (#702F8A): Primary actions and key elements
+- **Syngenta Green** (#00A04A): Success states and positive metrics
+- **Vibrant Magenta** (#E20074): Alerts and important notifications
+- **Clean Typography**: Clear hierarchy with Inter font family
+- **Generous Whitespace**: Apple-inspired spacing for reduced visual clutter
+- **Smooth Animations**: Fluid transitions for better user experience
+
+<Note>
+  The system supports both light and dark themes. Press the 'D' key to toggle between themes, or use the theme selector in settings.
+</Note>
+
+## Dashboard Layout
+
+The dashboard follows a consistent layout structure:
+
+```
+┌─────────────────────────────────────────────────────┐
+│  Header (Logo, Search, Notifications, User Menu)   │
+├──────────┬──────────────────────────────────────────┤
+│          │                                          │
+│ Sidebar  │         Main Content Area               │
+│ Nav      │       (Widgets, Charts, Tables)          │
+│          │                                          │
+│          │                                          │
+├──────────┴──────────────────────────────────────────┤
+│            Footer (Status, Version)                 │
+└─────────────────────────────────────────────────────┘
+```
+
+## Header Components
+
+### Navigation Bar
+
+The top navigation bar provides quick access to essential functions:
+
+**Left Section**:
+- **Syngenta Logo**: Click to return to the main dashboard
+- **Warehouse Selector**: Switch between warehouse locations (if you have multi-location access)
+
+**Center Section**:
+- **Global Search**: Search for products, orders, locations, or any data (keyboard shortcut: `/` or `Cmd/Ctrl + K`)
+
+**Right Section**:
+- **Notifications Bell**: View alerts, approvals, and system messages
+- **Theme Toggle**: Switch between light and dark modes
+- **User Menu**: Access profile, settings, and logout
+
+<Info>
+  The search bar uses intelligent indexing to find results across all data you have permission to access. Results appear instantly as you type.
+</Info>
+
+## Sidebar Navigation
+
+The left sidebar contains your main navigation menu, organized by functional area:
+
+### Navigation Structure
+
+**Dashboard**
+- Overview
+- Analytics
+
+**Inventory**
+- Current Stock
+- Stock Adjustments
+- Transfers
+- Cycle Counts
+
+**Orders**
+- Incoming Orders
+- Outgoing Orders
+- Pick Lists
+- Packing Slips
+
+**Operations**
+- Receiving
+- Shipping
+- Returns
+- Quality Control
+
+**Reporting**
+- Inventory Reports
+- Performance Metrics
+- Custom Reports
+
+**Settings** (Admin only)
+- Users
+- Warehouse Configuration
+- Integrations
+- System Settings
+
+<Note>
+  Menu items automatically adapt to your role. You'll only see sections you have permission to access.
+</Note>
+
+### Sidebar Behavior
+
+- **Desktop**: Sidebar is always visible (can be collapsed for more space)
+- **Tablet**: Sidebar collapses to icons; expands on hover
+- **Mobile**: Sidebar hidden by default; accessible via hamburger menu
+
+## Main Dashboard Widgets
+
+### Key Metrics Cards
+
+The dashboard displays high-level metrics in card format:
+
+<Steps>
+  <Step title="Inventory Summary">
+    - Total SKUs in stock
+    - Items below reorder point
+    - Stock value (Managers only)
+    - Inventory accuracy percentage
+    
+    Color-coded indicators:
+    - Green: Healthy levels
+    - Yellow: Approaching thresholds
+    - Red: Critical attention needed
+  </Step>
+
+  <Step title="Order Status">
+    - Orders pending fulfillment
+    - Orders in progress
+    - Orders completed today
+    - Average processing time
+    
+    Click any metric to view detailed order list.
+  </Step>
+
+  <Step title="Operational Performance">
+    - Tasks completed vs. assigned
+    - Current warehouse capacity utilization
+    - Active users/team members
+    - System uptime status
+  </Step>
+
+  <Step title="Alerts & Notifications">
+    - Stock-outs and low inventory
+    - Pending approvals (Managers/Admins)
+    - Overdue tasks
+    - System messages
+  </Step>
+</Steps>
+
+### Interactive Charts
+
+Visual representations help identify trends and patterns:
+
+**Inventory Trends** (Line Chart)
+- 30-day stock level history
+- Movement patterns
+- Seasonal variations
+- Hover to see exact values
+
+**Order Volume** (Bar Chart)
+- Daily order processing rates
+- Incoming vs. outgoing comparison
+- Week-over-week trends
+
+**Warehouse Utilization** (Pie Chart)
+- Space allocation by product category
+- Available vs. occupied capacity
+- Zone-wise distribution
+
+**Performance Metrics** (Progress Bars)
+- Order fulfillment rate
+- Inventory accuracy
+- On-time shipping percentage
+
+<Info>
+  All charts are interactive. Click on data points for detailed breakdowns, and use the date range selector to adjust the time period.
+</Info>
+
+## Quick Actions
+
+Access frequently used functions with quick action buttons:
+
+- **Receive Shipment**: Start the receiving process for incoming goods
+- **Create Order**: Generate a new outbound order
+- **Stock Adjustment**: Record inventory changes
+- **Generate Report**: Create and export reports
+- **Assign Task**: Delegate work to team members (Supervisors+)
+
+<Note>
+  Quick actions adapt to your role. You'll only see actions you're authorized to perform.
+</Note>
+
+## Real-Time Updates
+
+The dashboard uses real-time data synchronization to keep information current:
+
+### Live Data Indicators
+
+- **Green dot**: Data is current (updated within last 30 seconds)
+- **Yellow dot**: Data is being synced
+- **Gray dot**: Offline mode (data cached locally)
+
+### Update Notifications
+
+When data changes, you'll see:
+- Subtle animation on affected widgets
+- Toast notification for critical updates
+- Badge count on navigation items with new data
+
+<Warning>
+  If you see a "Connection Lost" message, your actions may not save. Restore your internet connection before making critical changes.
+</Warning>
+
+Learn more in the [Real-Time Updates Guide](/guides/real-time-updates).
+
+## Dashboard Customization
+
+### Personalizing Your View
+
+<Steps>
+  <Step title="Rearrange Widgets">
+    Drag and drop dashboard widgets to reorder them according to your preferences.
+  </Step>
+
+  <Step title="Show/Hide Widgets">
+    Click the dashboard settings icon (⚙️) to select which widgets to display.
+  </Step>
+
+  <Step title="Set Default Filters">
+    Save commonly used filters as defaults for reports and data views.
+  </Step>
+
+  <Step title="Choose Chart Types">
+    Select your preferred visualization format (bar, line, pie) for compatible data.
+  </Step>
+</Steps>
+
+### Saved Views
+
+Create multiple dashboard configurations for different tasks:
+
+- **Morning Overview**: Key metrics and overnight activity
+- **Order Processing**: Focus on order fulfillment widgets
+- **Inventory Management**: Stock levels and movement data
+- **Reporting View**: Analytics and performance metrics
+
+Switch between views using the view selector in the header.
+
+## Navigation Workflows
+
+### Common Navigation Patterns
+
+**Viewing Inventory**:
+1. Click **Inventory** in sidebar
+2. Select **Current Stock**
+3. Use filters to narrow results (location, category, status)
+4. Click any item for detailed information
+5. Breadcrumbs at top show your path: Dashboard > Inventory > Current Stock > [Item]
+
+**Processing an Order**:
+1. Click **Orders** > **Incoming Orders**
+2. Select an order from the list
+3. Click **Process Order** button
+4. Follow the step-by-step workflow
+5. Confirm completion
+
+**Generating a Report**:
+1. Navigate to **Reporting**
+2. Choose report type
+3. Set date range and filters
+4. Preview report
+5. Export to PDF or Excel
+
+<Info>
+  The system remembers your last location. When you log back in, you'll return to where you left off.
+</Info>
+
+## Keyboard Shortcuts
+
+Boost productivity with keyboard shortcuts:
+
+| Shortcut | Action |
+|----------|--------|
+| `/` or `Cmd/Ctrl + K` | Open global search |
+| `D` | Toggle dark/light theme |
+| `Cmd/Ctrl + S` | Save current form/changes |
+| `Esc` | Close modal or dialog |
+| `Cmd/Ctrl + ,` | Open settings |
+| `?` | Show keyboard shortcuts help |
+| `G then H` | Go to home dashboard |
+| `G then I` | Go to inventory |
+| `G then O` | Go to orders |
+
+<Note>
+  Press `?` anywhere in the application to see a complete list of available shortcuts for the current page.
+</Note>
+
+## Mobile & Tablet Interface
+
+The dashboard is fully responsive and adapts to smaller screens:
+
+### Mobile Optimizations
+
+- **Touch-Friendly**: All buttons and controls sized for finger taps
+- **Simplified Layout**: Stacked single-column design
+- **Swipe Gestures**: Swipe left/right to navigate between sections
+- **Barcode Scanner**: Native camera access for scanning operations
+- **Offline Mode**: Continue working without internet, sync when reconnected
+
+### Tablet View
+
+- **Two-Column Layout**: Balance between mobile and desktop
+- **Drawer Navigation**: Sidebar slides in from left
+- **Chart Interactions**: Tap charts for details
+- **Split Screen Support**: Use alongside other apps
+
+<Info>
+  For warehouse floor operations, we recommend using the mobile interface on handheld scanners or tablets for optimal portability.
+</Info>
+
+## Accessibility Features
+
+The dashboard is built with accessibility in mind:
+
+- **Keyboard Navigation**: Full keyboard access to all features
+- **Screen Reader Support**: ARIA labels and semantic HTML
+- **High Contrast Mode**: Enhanced visibility for low vision users
+- **Focus Indicators**: Clear visual focus on interactive elements
+- **Text Scaling**: Respects browser text size settings
+- **Color Blindness**: Information not conveyed by color alone
+
+## Performance Optimization
+
+The dashboard is optimized for speed:
+
+- **Lazy Loading**: Widgets load as you scroll
+- **Data Caching**: Frequently accessed data cached locally
+- **Progressive Enhancement**: Core features work even on slow connections
+- **Optimized Images**: All graphics compressed and properly sized
+
+<Note>
+  For best performance, use Chrome, Safari, Firefox, or Edge browsers. The system works on older browsers but may have reduced performance.
+</Note>
+
+## Dashboard Troubleshooting
+
+<Accordion title="Dashboard widgets not loading">
+  **Possible Solutions**:
+  - Refresh the page (Cmd/Ctrl + R)
+  - Clear browser cache
+  - Check internet connection
+  - Try a different browser
+  - Contact support if issue persists
+</Accordion>
+
+<Accordion title="Real-time updates not appearing">
+  **Possible Solutions**:
+  - Check the connection indicator in the header
+  - Disable browser extensions that block WebSockets
+  - Ensure you're not behind a restrictive firewall
+  - Refresh the page to force re-sync
+</Accordion>
+
+<Accordion title="Charts displaying incorrectly">
+  **Possible Solutions**:
+  - Ensure JavaScript is enabled
+  - Update your browser to the latest version
+  - Check if ad blockers are interfering
+  - Try resizing your browser window
+</Accordion>
+
+<Accordion title="Cannot find a feature">
+  **Possible Solutions**:
+  - Use global search (/) to find the feature
+  - Check if your role has permission (see User Roles Guide)
+  - Expand collapsed sidebar sections
+  - Contact your manager if you need access
+</Accordion>
+
+## Best Practices
+
+### For Daily Users
+
+- **Start with Overview**: Check your dashboard first thing each day
+- **Use Quick Actions**: Save time with frequently used shortcuts
+- **Customize Your View**: Arrange widgets to match your workflow
+- **Monitor Notifications**: Address alerts promptly to prevent issues
+- **Save Reports**: Create saved report configurations for regular tasks
+
+### For Managers
+
+- **Review Metrics Daily**: Check performance indicators each morning
+- **Set Up Alerts**: Configure notifications for critical thresholds
+- **Use Analytics**: Leverage charts to identify trends and opportunities
+- **Export Reports**: Schedule regular reports for stakeholders
+- **Monitor Team Activity**: Track task completion and productivity
+
+### For Administrators
+
+- **Monitor System Health**: Check performance and uptime indicators
+- **Review User Activity**: Ensure proper usage and identify training needs
+- **Optimize Performance**: Archive old data, manage cache settings
+- **Backup Regularly**: Ensure data protection protocols are followed
+- **Stay Updated**: Apply system updates during maintenance windows
+
+## Related Resources
+
+- [Authentication Guide](/guides/authentication) - Secure access to your dashboard
+- [User Roles Guide](/guides/user-roles) - Understand role-based dashboard features
+- [Real-Time Updates](/guides/real-time-updates) - How live data synchronization works
+
+## Support
+
+For dashboard navigation assistance:
+
+- In-app help: Click the `?` icon in the header
+- Email: warehouse-support@syngenta.com
+- Phone: Contact your IT helpdesk
+- Training: Request a dashboard walkthrough from your administrator
+
+<Info>
+  New features and improvements are regularly added to the dashboard. Check the "What's New" section in your user menu for recent updates.
+</Info>

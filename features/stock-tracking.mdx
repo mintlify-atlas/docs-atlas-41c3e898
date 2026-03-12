@@ -1,0 +1,591 @@
+---
+title: 'Stock Tracking'
+description: 'Real-time stock level monitoring and tracking capabilities'
+icon: 'chart-line'
+---
+
+## Overview
+
+The Stock Tracking system provides real-time visibility into inventory levels, movements, and trends across your entire warehouse network. Built on Next.js 15+ with TypeScript, it delivers instant updates and intelligent alerts to keep your operations running smoothly.
+
+<Note>
+  Stock tracking leverages Server-Sent Events for real-time updates without polling, ensuring minimal server load and instant notifications.
+</Note>
+
+## Real-Time Monitoring
+
+<CardGroup cols={2}>
+  <Card title="Live Stock Levels" icon="gauge-high">
+    Monitor current quantities across all locations with automatic refresh.
+  </Card>
+  <Card title="Movement Tracking" icon="arrows-turn-right">
+    Track every inventory transaction from receipt to shipment.
+  </Card>
+  <Card title="Predictive Alerts" icon="bell">
+    Get notified before you run out with intelligent forecasting.
+  </Card>
+  <Card title="Trend Analysis" icon="chart-mixed">
+    Visualize consumption patterns and seasonal trends.
+  </Card>
+</CardGroup>
+
+## Stock Level Dashboard
+
+The stock tracking dashboard provides comprehensive visibility:
+
+### Overview Panel
+
+- **Total Items**: Count of unique SKUs in inventory
+- **Total Quantity**: Sum of all units across locations
+- **Stock Value**: Total monetary value of inventory
+- **Low Stock Alerts**: Items below reorder point
+- **Out of Stock**: Items with zero quantity
+- **Overstock**: Items exceeding maximum levels
+
+### Visual Representations
+
+<Tabs>
+  <Tab title="Stock Level Chart">
+    ```typescript
+    // Real-time stock level visualization
+    interface StockLevelData {
+      sku: string;
+      name: string;
+      currentLevel: number;
+      reorderPoint: number;
+      maxLevel: number;
+      status: 'critical' | 'low' | 'optimal' | 'overstock';
+      trend: 'increasing' | 'stable' | 'decreasing';
+    }
+    ```
+    
+    Interactive charts display:
+    - Current stock vs. reorder point vs. maximum level
+    - Color-coded status indicators
+    - Trend arrows showing movement direction
+    - Historical comparison overlay
+  </Tab>
+  
+  <Tab title="Location Heatmap">
+    Visual warehouse layout showing:
+    - Zone utilization percentages
+    - Location capacity vs. occupancy
+    - Color gradients for quick identification
+    - Interactive location details on hover
+    - Click-through to location detail view
+  </Tab>
+  
+  <Tab title="Movement Timeline">
+    Chronological view of inventory movements:
+    - Receipts (incoming stock)
+    - Picks (outgoing stock)
+    - Transfers (internal movements)
+    - Adjustments (manual corrections)
+    - Returns (customer returns)
+  </Tab>
+</Tabs>
+
+## Alert System
+
+### Alert Types
+
+<AccordionGroup>
+  <Accordion title="Low Stock Alerts">
+    **Trigger**: Quantity falls below reorder point
+    
+    **Information Provided**:
+    - Current quantity and reorder point
+    - Days of supply remaining
+    - Average daily consumption
+    - Suggested reorder quantity
+    - Lead time from supplier
+    - Automatic PO generation option
+    
+    **Actions Available**:
+    - Create purchase order
+    - Transfer from another location
+    - Adjust reorder point
+    - Snooze alert for specified period
+  </Accordion>
+  
+  <Accordion title="Out of Stock Alerts">
+    **Trigger**: Quantity reaches zero
+    
+    **Critical Alert Features**:
+    - Immediate notification to relevant staff
+    - Impact assessment on pending orders
+    - Alternative product suggestions
+    - Supplier contact information
+    - Emergency reorder workflow
+    
+    **Automated Actions**:
+    - Flag pending orders with out-of-stock items
+    - Notify customers of delays
+    - Escalate to purchasing team
+    - Update product availability on integrations
+  </Accordion>
+  
+  <Accordion title="Overstock Alerts">
+    **Trigger**: Quantity exceeds maximum level
+    
+    **Optimization Opportunities**:
+    - Calculate excess inventory cost
+    - Show storage space impact
+    - Suggest promotional opportunities
+    - Identify transfer candidates
+    - Flag slow-moving products
+    
+    **Recommended Actions**:
+    - Create promotional campaigns
+    - Transfer to high-demand locations
+    - Adjust purchasing patterns
+    - Review demand forecasting
+  </Accordion>
+  
+  <Accordion title="Expiration Alerts">
+    **Trigger**: Products approaching expiration date
+    
+    **Tiered Notifications**:
+    - 90 days out: Early warning
+    - 60 days out: Action recommended
+    - 30 days out: Urgent action required
+    - 14 days out: Critical priority
+    - 7 days out: Immediate disposition needed
+    
+    **FEFO Management** (First Expired, First Out):
+    - Automatic picking priority adjustment
+    - Visual indicators in picking lists
+    - Quarantine recommendation for expired items
+    - Disposal workflow initiation
+  </Accordion>
+</AccordionGroup>
+
+### Alert Configuration
+
+Customize alert settings for your operation:
+
+```typescript
+// Alert configuration structure
+interface AlertConfiguration {
+  type: 'low_stock' | 'out_of_stock' | 'overstock' | 'expiration';
+  enabled: boolean;
+  threshold: number;
+  recipients: string[]; // User IDs or email addresses
+  channels: ('email' | 'sms' | 'in_app' | 'webhook')[];
+  frequency: 'immediate' | 'hourly' | 'daily';
+  quietHours?: {
+    start: string; // HH:MM format
+    end: string;
+  };
+}
+```
+
+<Warning>
+  Configure quiet hours carefully to avoid missing critical alerts during off-hours. Consider separate configurations for urgent alerts.
+</Warning>
+
+## Movement Tracking
+
+### Transaction Types
+
+<CardGroup cols={3}>
+  <Card title="Receipts" icon="truck-ramp-box">
+    Incoming shipments from suppliers
+  </Card>
+  <Card title="Picks" icon="hand">
+    Items picked for order fulfillment
+  </Card>
+  <Card title="Transfers" icon="right-left">
+    Movement between locations
+  </Card>
+  <Card title="Adjustments" icon="pen-to-square">
+    Manual inventory corrections
+  </Card>
+  <Card title="Returns" icon="rotate-left">
+    Customer and supplier returns
+  </Card>
+  <Card title="Cycle Counts" icon="clipboard-check">
+    Physical count verifications
+  </Card>
+</CardGroup>
+
+### Movement History
+
+View complete audit trail for any product:
+
+1. **Select Product**: Choose item from inventory list
+2. **View History**: Click **Movement History** button
+3. **Filter Results**: 
+   - Date range
+   - Transaction type
+   - Location
+   - User who performed transaction
+   - Quantity range
+4. **Export Data**: Download history as CSV or PDF
+5. **Analyze Patterns**: Identify trends and anomalies
+
+### Real-Time Movement Feed
+
+```typescript
+// Live movement tracking component
+import { useEffect, useState } from 'react';
+
+interface StockMovement {
+  id: string;
+  timestamp: Date;
+  sku: string;
+  productName: string;
+  type: 'receipt' | 'pick' | 'transfer' | 'adjustment';
+  quantity: number;
+  fromLocation?: string;
+  toLocation?: string;
+  user: string;
+  reference: string; // PO, Order, or Transfer number
+}
+
+export function useStockMovements() {
+  const [movements, setMovements] = useState<StockMovement[]>([]);
+
+  useEffect(() => {
+    const eventSource = new EventSource('/api/stock/movements/stream');
+    
+    eventSource.onmessage = (event) => {
+      const movement = JSON.parse(event.data);
+      setMovements(prev => [movement, ...prev].slice(0, 50));
+    };
+
+    return () => eventSource.close();
+  }, []);
+
+  return movements;
+}
+```
+
+## Stock Analysis
+
+### Velocity Analysis
+
+Classify products by movement speed:
+
+<Tabs>
+  <Tab title="Fast Movers">
+    **Criteria**: High turnover rate (>10x per month)
+    
+    **Characteristics**:
+    - High demand products
+    - Regular replenishment needed
+    - Prime location candidates
+    - Potential for bulk discounts
+    
+    **Recommended Actions**:
+    - Place in easily accessible locations
+    - Increase safety stock levels
+    - Negotiate better supplier terms
+    - Consider consignment inventory
+  </Tab>
+  
+  <Tab title="Medium Movers">
+    **Criteria**: Moderate turnover (3-10x per month)
+    
+    **Characteristics**:
+    - Steady demand
+    - Predictable patterns
+    - Standard operations
+    - Balanced inventory investment
+    
+    **Management Strategy**:
+    - Standard storage locations
+    - Regular replenishment schedule
+    - Normal safety stock levels
+    - Monitor for trend changes
+  </Tab>
+  
+  <Tab title="Slow Movers">
+    **Criteria**: Low turnover (less than 3x per month)
+    
+    **Characteristics**:
+    - Infrequent demand
+    - High holding costs
+    - Potential obsolescence risk
+    - Candidates for optimization
+    
+    **Optimization Actions**:
+    - Reduce order quantities
+    - Consider make-to-order
+    - Review necessity in catalog
+    - Special promotions
+    - Evaluate discontinuation
+  </Tab>
+</Tabs>
+
+### ABC Analysis
+
+Classify inventory by value and importance:
+
+- **A Items** (20% of items, 80% of value):
+  - Tight control and accurate records
+  - Daily cycle counts
+  - Close monitoring of stock levels
+  - Prime warehouse locations
+  - Multiple suppliers when possible
+
+- **B Items** (30% of items, 15% of value):
+  - Moderate control
+  - Weekly cycle counts
+  - Regular monitoring
+  - Standard locations
+  - Standard supplier relationships
+
+- **C Items** (50% of items, 5% of value):
+  - Simple controls
+  - Monthly cycle counts
+  - Basic monitoring
+  - Bulk storage acceptable
+  - Single sourcing acceptable
+
+### Trend Forecasting
+
+<Note>
+  The system uses historical data to predict future demand patterns, helping you maintain optimal stock levels.
+</Note>
+
+```typescript
+// Demand forecasting interface
+interface DemandForecast {
+  sku: string;
+  period: 'day' | 'week' | 'month' | 'quarter';
+  historicalAverage: number;
+  predictedDemand: number;
+  confidence: number; // 0-100%
+  seasonalityFactor: number;
+  trendDirection: 'increasing' | 'stable' | 'decreasing';
+  recommendedOrderQuantity: number;
+  recommendedOrderDate: Date;
+}
+```
+
+## Integration Features
+
+### Barcode Scanning
+
+Integrated barcode scanning for accurate tracking:
+
+- Mobile device camera scanning
+- Dedicated barcode scanner support
+- QR code support for locations
+- Batch scanning capabilities
+- Scan verification and error handling
+
+### API Webhooks
+
+Receive real-time updates via webhooks:
+
+```typescript
+// Webhook payload example
+interface StockWebhook {
+  event: 'stock.updated' | 'stock.low' | 'stock.out';
+  timestamp: string;
+  data: {
+    sku: string;
+    previousQuantity: number;
+    currentQuantity: number;
+    location: string;
+    trigger: string;
+  };
+}
+```
+
+Configure webhooks in **Settings** → **Integrations** → **Webhooks**
+
+## User Interface
+
+Built with modern, responsive design:
+
+<CardGroup cols={2}>
+  <Card title="Desktop Dashboard" icon="desktop">
+    Full-featured interface with multiple panels, charts, and detailed views
+  </Card>
+  <Card title="Mobile App" icon="mobile">
+    Streamlined mobile interface for warehouse floor operations
+  </Card>
+  <Card title="Tablet View" icon="tablet">
+    Optimized for receiving and cycle counting operations
+  </Card>
+  <Card title="Dark Mode" icon="moon">
+    Full dark mode support using next-themes for reduced eye strain
+  </Card>
+</CardGroup>
+
+### Technology Stack
+
+- **Frontend**: Next.js 15+ with App Router for optimal performance
+- **Language**: TypeScript with strict mode for type safety
+- **Styling**: Tailwind CSS v4 for consistent design
+- **Components**: shadcn/ui for accessible, customizable components
+- **Icons**: @hugeicons/react for comprehensive icon library
+- **Real-time**: Server-Sent Events for live updates
+- **State Management**: React Server Components + client state
+
+## Best Practices
+
+### Daily Monitoring Routine
+
+1. **Morning Review** (15 minutes)
+   - Check overnight alerts
+   - Review low stock items
+   - Verify incoming shipments
+   - Confirm outbound picks
+
+2. **Mid-Day Check** (10 minutes)
+   - Monitor movement trends
+   - Address any urgent alerts
+   - Review picking accuracy
+   - Check location utilization
+
+3. **End of Day Review** (15 minutes)
+   - Verify all transactions posted
+   - Review discrepancies
+   - Plan tomorrow's priorities
+   - Generate daily reports
+
+### Stock Accuracy Maintenance
+
+<AccordionGroup>
+  <Accordion title="Cycle Counting Schedule">
+    Implement a structured cycle counting program:
+    
+    - **A Items**: Daily counts (different items each day)
+    - **B Items**: Weekly counts (rotate through categories)
+    - **C Items**: Monthly counts (section by section)
+    - **Problem Items**: Immediate recount after discrepancy
+    - **High-Value Items**: Additional random spot checks
+    
+    Target: 95%+ accuracy across all categories
+  </Accordion>
+  
+  <Accordion title="Root Cause Analysis">
+    When discrepancies occur:
+    
+    1. Document the variance (quantity, location, product)
+    2. Review recent transactions (past 7 days)
+    3. Interview involved staff
+    4. Identify the root cause:
+       - Process error
+       - System error
+       - Theft or damage
+       - Location error
+    5. Implement corrective action
+    6. Monitor for recurrence
+    7. Update training if needed
+  </Accordion>
+  
+  <Accordion title="Process Controls">
+    Prevent errors with strong controls:
+    
+    - Mandatory barcode scanning for all transactions
+    - Two-person verification for high-value items
+    - Location confirmation requirements
+    - Quantity verification prompts
+    - Automated variance alerts
+    - Regular process audits
+    - Continuous staff training
+  </Accordion>
+</AccordionGroup>
+
+### Performance Optimization
+
+<Note>
+  The stock tracking system is optimized to handle warehouses with 100,000+ SKUs and millions of transactions.
+</Note>
+
+**Optimization Techniques**:
+- Server-side rendering for initial page load
+- Incremental static regeneration for product data
+- Edge caching for frequently accessed information
+- Lazy loading for detailed views
+- Virtual scrolling for large lists
+- Optimistic UI updates for better user experience
+
+## Reporting Capabilities
+
+Generate comprehensive stock tracking reports:
+
+<CardGroup cols={2}>
+  <Card title="Stock Status Report" icon="clipboard-list">
+    Current levels, status, and value for all items
+  </Card>
+  <Card title="Movement Summary" icon="chart-simple">
+    Transaction summary by type, period, and location
+  </Card>
+  <Card title="Velocity Report" icon="gauge">
+    Turnover rates and movement classification
+  </Card>
+  <Card title="Accuracy Report" icon="bullseye">
+    Cycle count results and accuracy metrics
+  </Card>
+  <Card title="Alert History" icon="clock-rotate-left">
+    Historical alert patterns and response times
+  </Card>
+  <Card title="Forecast Report" icon="crystal-ball">
+    Demand predictions and reorder recommendations
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Real-time updates not working">
+    **Symptom**: Dashboard not refreshing automatically
+    
+    **Solutions**:
+    1. Check internet connection stability
+    2. Verify browser supports Server-Sent Events
+    3. Check browser console for errors
+    4. Disable browser extensions that might block connections
+    5. Clear browser cache and reload
+    6. Try different browser
+    7. Contact support if issue persists
+  </Accordion>
+  
+  <Accordion title="Alert notifications not received">
+    **Symptom**: Missing expected low stock or other alerts
+    
+    **Solutions**:
+    1. Verify alert configuration is enabled
+    2. Check email/SMS settings and spam folder
+    3. Confirm you're in recipient list
+    4. Review threshold settings
+    5. Check quiet hours configuration
+    6. Test notification system manually
+    7. Review alert history for delivery status
+  </Accordion>
+  
+  <Accordion title="Inaccurate stock forecasts">
+    **Symptom**: Predictions don't match actual demand
+    
+    **Solutions**:
+    1. Ensure sufficient historical data (minimum 3 months)
+    2. Review and correct any data anomalies
+    3. Adjust for known events (promotions, seasonality)
+    4. Verify all transactions are recorded correctly
+    5. Consider manual forecast override for specific items
+    6. Retrain forecast model with cleaned data
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Inventory Management" icon="boxes-stacked" href="/features/inventory-management">
+    Learn about comprehensive inventory management
+  </Card>
+  <Card title="Order Processing" icon="box" href="/features/order-processing">
+    See how orders affect stock levels
+  </Card>
+  <Card title="Reporting & Analytics" icon="chart-bar" href="/features/reporting-analytics">
+    Explore advanced analytics and insights
+  </Card>
+  <Card title="Real-Time Updates" icon="bolt" href="/guides/real-time-updates">
+    Configure real-time update settings
+  </Card>
+</CardGroup>

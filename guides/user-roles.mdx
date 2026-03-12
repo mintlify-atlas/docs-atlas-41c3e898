@@ -1,0 +1,391 @@
+---
+title: 'User Roles & Permissions'
+description: 'Understand role-based access control, permissions, and user management in the Syngenta Warehouse Management System'
+icon: 'users'
+---
+
+## Overview
+
+The Syngenta Warehouse Management System uses role-based access control (RBAC) to ensure users have appropriate access to features and data based on their responsibilities. This guide explains the different user roles, their permissions, and how access control works.
+
+<Info>
+  Role assignments are managed by system administrators. Contact your administrator if you need different permissions or access levels.
+</Info>
+
+## User Role Hierarchy
+
+The system implements five primary user roles, each with progressively higher access levels:
+
+```
+System Administrator
+      ↓
+Warehouse Manager
+      ↓
+Inventory Supervisor
+      ↓
+Warehouse Operator
+      ↓
+Viewer (Read-Only)
+```
+
+## Role Definitions
+
+### System Administrator
+
+**Access Level**: Full System Access
+
+<Note>
+  System Administrators have unrestricted access to all features, settings, and data. This role should be assigned sparingly and only to IT personnel.
+</Note>
+
+**Permissions**:
+- Full access to all warehouse operations
+- User account management (create, modify, delete)
+- Role assignment and permission management
+- System configuration and settings
+- Security settings and audit logs
+- Integration management
+- Database backup and restore
+- System maintenance and updates
+
+**Use Cases**:
+- IT department personnel
+- System maintenance and troubleshooting
+- Initial system setup and configuration
+- Emergency access and recovery
+
+### Warehouse Manager
+
+**Access Level**: Complete Warehouse Operations
+
+**Permissions**:
+- View and manage all inventory across all locations
+- Create, modify, and delete orders
+- Approve stock transfers and adjustments
+- Generate and export all reports
+- Manage warehouse staff schedules
+- Configure warehouse layouts and zones
+- Set inventory thresholds and alerts
+- View comprehensive analytics and dashboards
+- Manage supplier and customer information
+
+**Restrictions**:
+- Cannot modify system settings
+- Cannot create or delete user accounts
+- Cannot access audit logs
+- Cannot modify role permissions
+
+<Info>
+  Warehouse Managers are responsible for day-to-day operations and have the authority to make operational decisions within the warehouse.
+</Info>
+
+**Use Cases**:
+- Warehouse facility managers
+- Operations directors
+- Senior logistics coordinators
+
+### Inventory Supervisor
+
+**Access Level**: Inventory Management & Oversight
+
+**Permissions**:
+- View all inventory levels and locations
+- Create and modify stock adjustments (requires approval)
+- Process incoming and outgoing shipments
+- Create pick lists and packing slips
+- Conduct cycle counts and inventory audits
+- Generate inventory reports
+- View operational dashboards
+- Assign tasks to warehouse operators
+- Update product information
+
+**Restrictions**:
+- Cannot delete orders or shipments
+- Cannot approve stock transfers over threshold limits
+- Cannot access financial reports
+- Cannot manage user accounts
+- Cannot configure warehouse settings
+
+**Use Cases**:
+- Inventory control specialists
+- Shift supervisors
+- Quality control managers
+
+### Warehouse Operator
+
+**Access Level**: Daily Operations & Task Execution
+
+**Permissions**:
+- View assigned tasks and work orders
+- Update stock locations (within assigned zones)
+- Process picking and packing operations
+- Scan and verify products
+- Record stock movements
+- Report discrepancies and issues
+- View basic inventory information
+- Access mobile/handheld interfaces
+
+**Restrictions**:
+- Cannot create or modify orders
+- Cannot adjust inventory quantities
+- Cannot access reports or analytics
+- Limited to assigned warehouse zones
+- Cannot view financial information
+- Cannot manage other users
+
+<Note>
+  Warehouse Operators are focused on executing assigned tasks efficiently. The interface is streamlined to show only relevant information and actions.
+</Note>
+
+**Use Cases**:
+- Warehouse floor staff
+- Forklift operators
+- Pickers and packers
+- Receiving clerks
+
+### Viewer (Read-Only)
+
+**Access Level**: Read-Only Access
+
+**Permissions**:
+- View inventory levels (current stock only)
+- View order status
+- Access basic reports (no export)
+- View warehouse dashboard (limited)
+- Search product information
+
+**Restrictions**:
+- Cannot modify any data
+- Cannot create orders or adjustments
+- Cannot export reports
+- Cannot access detailed analytics
+- Cannot view financial information
+- No access to user management
+
+**Use Cases**:
+- External auditors
+- Customer service representatives
+- Temporary contractors
+- Training and demonstration accounts
+
+## Permission Matrix
+
+The following table shows detailed permissions by role:
+
+| Feature | Admin | Manager | Supervisor | Operator | Viewer |
+|---------|:-----:|:-------:|:----------:|:--------:|:------:|
+| **Inventory Management** |
+| View inventory | ✓ | ✓ | ✓ | Limited | ✓ |
+| Adjust stock levels | ✓ | ✓ | Approval req. | ✗ | ✗ |
+| Transfer stock | ✓ | ✓ | Approval req. | ✗ | ✗ |
+| Cycle counting | ✓ | ✓ | ✓ | Assigned only | ✗ |
+| **Order Management** |
+| Create orders | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Modify orders | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Cancel orders | ✓ | ✓ | ✗ | ✗ | ✗ |
+| View orders | ✓ | ✓ | ✓ | Assigned only | Limited |
+| **Shipping & Receiving** |
+| Process receiving | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Process shipping | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Create pick lists | ✓ | ✓ | ✓ | ✗ | ✗ |
+| **Reporting & Analytics** |
+| View dashboards | ✓ | ✓ | Limited | ✗ | Limited |
+| Generate reports | ✓ | ✓ | Limited | ✗ | ✗ |
+| Export data | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Financial reports | ✓ | ✓ | ✗ | ✗ | ✗ |
+| **User Management** |
+| View users | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Create/modify users | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Assign roles | ✓ | ✗ | ✗ | ✗ | ✗ |
+| **System Configuration** |
+| Warehouse settings | ✓ | Limited | ✗ | ✗ | ✗ |
+| System settings | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Integration config | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Audit logs | ✓ | ✗ | ✗ | ✗ | ✗ |
+
+## Access Control Workflows
+
+### Requesting Role Changes
+
+<Steps>
+  <Step title="Identify Required Permissions">
+    Determine which specific permissions you need that your current role doesn't provide.
+  </Step>
+
+  <Step title="Submit Request">
+    Contact your system administrator or manager with:
+    - Your current role
+    - Requested role or specific permissions
+    - Business justification for the change
+    - Duration needed (permanent or temporary)
+  </Step>
+
+  <Step title="Approval Process">
+    Your request will be reviewed by:
+    - Your direct manager (business justification)
+    - System administrator (technical feasibility)
+    - Security team (compliance check, if required)
+  </Step>
+
+  <Step title="Implementation">
+    Once approved, the administrator will update your role. You may need to log out and back in for changes to take effect.
+  </Step>
+</Steps>
+
+<Warning>
+  Role changes typically take effect within 24 hours. For urgent access needs, contact your administrator directly.
+</Warning>
+
+### Temporary Role Elevation
+
+For short-term needs (e.g., covering for a colleague):
+
+1. **Request**: Submit a temporary elevation request specifying:
+   - Target role
+   - Start and end dates
+   - Reason for elevation
+
+2. **Approval**: Manager and administrator approval required
+
+3. **Activation**: Temporary permissions granted for specified period
+
+4. **Auto-Revert**: System automatically reverts to original role after end date
+
+<Info>
+  All temporary role elevations are logged for security auditing purposes.
+</Info>
+
+## Data Visibility by Role
+
+### Geographic Restrictions
+
+Some roles can be restricted to specific warehouse locations:
+
+- **Single Location**: Access limited to one warehouse facility
+- **Regional**: Access to all warehouses in a specific region
+- **Global**: Access to all warehouse locations
+
+<Note>
+  Geographic restrictions are configured per user and can be combined with any role (except System Administrator).
+</Note>
+
+### Data Filtering
+
+The system automatically filters data based on your role:
+
+- **Financial Data**: Only visible to Managers and Administrators
+- **User Information**: Only visible to Administrators
+- **Audit Logs**: Only visible to Administrators
+- **Pending Approvals**: Only visible to users with approval authority
+- **Task Assignments**: Operators only see their assigned tasks
+
+## Security Implications
+
+### Principle of Least Privilege
+
+The system follows the principle of least privilege:
+
+- Users are granted only the minimum permissions needed for their job
+- Access is reviewed quarterly and adjusted as needed
+- Unused accounts are automatically deactivated after 90 days of inactivity
+
+### Audit Trail
+
+All user actions are logged with:
+
+- User ID and role
+- Action performed
+- Timestamp
+- Affected data/records
+- IP address and device information
+
+<Warning>
+  Attempting to access unauthorized features or data will be logged and may result in account suspension.
+</Warning>
+
+## Role-Based Interface Customization
+
+The system interface adapts based on your assigned role:
+
+### Dashboard Views
+
+- **Administrators**: System health, user activity, security alerts
+- **Managers**: Operational metrics, inventory status, order fulfillment
+- **Supervisors**: Task completion, team performance, inventory accuracy
+- **Operators**: Assigned tasks, current activities, simple metrics
+- **Viewers**: Inventory snapshots, order status, basic information
+
+### Navigation Menus
+
+Menu items automatically hide features you don't have permission to access, providing a cleaner, more focused interface.
+
+### Mobile Interface
+
+Operators receive a streamlined mobile interface optimized for handheld scanners and tablets, showing only task-relevant information.
+
+## Common Scenarios
+
+<Accordion title="I need to approve a stock adjustment">
+  **Required Role**: Warehouse Manager or System Administrator
+  
+  If you're an Inventory Supervisor, your adjustments require manager approval. Submit the adjustment and notify your manager for review.
+</Accordion>
+
+<Accordion title="I can't see financial reports">
+  **Required Role**: Warehouse Manager or System Administrator
+  
+  Financial data is restricted to management roles. Contact your manager if you need specific financial information for your work.
+</Accordion>
+
+<Accordion title="I need to create a new user account">
+  **Required Role**: System Administrator only
+  
+  User account creation is restricted to administrators. Submit a user account request to your IT department with the new user's information and required role.
+</Accordion>
+
+<Accordion title="I can't modify an order">
+  **Required Role**: Warehouse Manager or System Administrator
+  
+  Order modifications require management authority. Contact your manager or create a new order if needed. Operators can view and fulfill orders but cannot modify them.
+</Accordion>
+
+## Best Practices
+
+### For All Users
+
+- **Know your permissions**: Understand what you can and cannot do in your role
+- **Request appropriately**: Only request additional permissions when truly needed
+- **Report issues**: If you need access for a legitimate business need, work with your manager
+- **Respect boundaries**: Don't attempt to circumvent access controls
+
+### For Managers
+
+- **Regular reviews**: Audit user roles and permissions quarterly
+- **Timely removal**: Remove access immediately when employees change roles or leave
+- **Document decisions**: Keep records of why specific permissions were granted
+- **Training**: Ensure users understand their role's capabilities and limitations
+
+### For Administrators
+
+- **Follow approval process**: Never grant elevated permissions without proper approval
+- **Monitor activity**: Review audit logs regularly for unusual access patterns
+- **Principle of least privilege**: Always start with minimal permissions and add as needed
+- **Document changes**: Maintain a change log for all role modifications
+
+## Related Resources
+
+- [Authentication Guide](/guides/authentication) - Learn about secure login and account security
+- [Dashboard Guide](/guides/dashboard) - Understand your role-specific dashboard
+- [Real-Time Updates](/guides/real-time-updates) - How permissions affect real-time data visibility
+
+## Support
+
+For role-related questions or access issues:
+
+- Contact your direct manager for business-related access questions
+- Contact system administrators for technical role issues
+- Email: warehouse-support@syngenta.com
+
+<Info>
+  When requesting support, provide your username, current role, and specific permissions needed.
+</Info>

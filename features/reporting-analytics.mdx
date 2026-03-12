@@ -1,0 +1,909 @@
+---
+title: 'Reporting & Analytics'
+description: 'Comprehensive analytics dashboards and reporting tools for data-driven decisions'
+icon: 'chart-bar'
+---
+
+## Overview
+
+The Reporting & Analytics system transforms your warehouse data into actionable insights. Built on Next.js 15+ with TypeScript, it provides real-time dashboards, scheduled reports, and advanced analytics to optimize your operations.
+
+<Note>
+  All reports are generated using React Server Components for optimal performance, with interactive elements rendered on the client side.
+</Note>
+
+## Analytics Dashboard
+
+<CardGroup cols={2}>
+  <Card title="Real-Time KPIs" icon="gauge-high">
+    Live performance metrics updated every minute
+  </Card>
+  <Card title="Historical Trends" icon="chart-line">
+    Compare performance over days, weeks, months, or years
+  </Card>
+  <Card title="Custom Reports" icon="sliders">
+    Build reports tailored to your specific needs
+  </Card>
+  <Card title="Automated Delivery" icon="paper-plane">
+    Schedule reports to be emailed automatically
+  </Card>
+</CardGroup>
+
+## Executive Dashboard
+
+High-level overview for management and stakeholders:
+
+### Key Performance Indicators
+
+```typescript
+// Executive dashboard metrics
+interface ExecutiveDashboard {
+  period: 'today' | 'week' | 'month' | 'quarter' | 'year';
+  metrics: {
+    // Financial
+    inventoryValue: number;
+    inventoryValueChange: number; // vs. previous period
+    
+    // Operational
+    ordersFulfilled: number;
+    fulfillmentRate: number; // percentage
+    averageOrderTime: number; // minutes
+    
+    // Accuracy
+    pickAccuracy: number; // percentage
+    inventoryAccuracy: number; // percentage
+    perfectOrderRate: number; // percentage
+    
+    // Productivity
+    ordersPerEmployee: number;
+    costPerOrder: number;
+    utilizationRate: number; // percentage
+    
+    // Customer
+    onTimeDelivery: number; // percentage
+    returnRate: number; // percentage
+    customerSatisfaction: number; // score
+  };
+  alerts: Alert[];
+  topProducts: Product[];
+  bottlenecks: Bottleneck[];
+}
+```
+
+<Tabs>
+  <Tab title="Financial View">
+    **Inventory Valuation**:
+    - Total inventory value
+    - Value by category
+    - Value by location
+    - Aging analysis (0-30, 31-60, 61-90, 90+ days)
+    - Obsolescence risk assessment
+    
+    **Cost Analysis**:
+    - Labor costs
+    - Material costs (packaging)
+    - Shipping costs
+    - Carrying costs
+    - Cost per order fulfilled
+    - Cost trends over time
+    
+    **Revenue Impact**:
+    - Orders processed
+    - Revenue fulfilled
+    - Average order value
+    - Customer lifetime value
+    - Growth trends
+  </Tab>
+  
+  <Tab title="Operational View">
+    **Throughput Metrics**:
+    - Orders processed per hour
+    - Lines picked per hour
+    - Items received per day
+    - Shipments per day
+    - Peak vs. average capacity
+    
+    **Efficiency Metrics**:
+    - Average pick time
+    - Average pack time
+    - Order cycle time (receipt to shipment)
+    - Space utilization percentage
+    - Equipment utilization
+    
+    **Quality Metrics**:
+    - Pick accuracy rate
+    - Pack accuracy rate
+    - Damage rate
+    - Return rate by reason
+    - Customer complaints
+  </Tab>
+  
+  <Tab title="Strategic View">
+    **Trend Analysis**:
+    - Growth patterns
+    - Seasonality indicators
+    - Product lifecycle stages
+    - Market demand shifts
+    - Competitive positioning
+    
+    **Forecasting**:
+    - Demand predictions
+    - Capacity requirements
+    - Resource planning
+    - Investment needs
+    - Risk assessment
+    
+    **Optimization Opportunities**:
+    - Process improvements
+    - Layout optimization
+    - Staffing optimization
+    - Technology investments
+    - Supplier consolidation
+  </Tab>
+</Tabs>
+
+## Standard Reports
+
+### Inventory Reports
+
+<AccordionGroup>
+  <Accordion title="Inventory Valuation Report">
+    **Purpose**: Financial reporting and audit support
+    
+    **Contents**:
+    - SKU-level detail
+    - Quantity on hand
+    - Unit cost
+    - Extended value
+    - Location breakdown
+    - Subtotals by category
+    - Grand total inventory value
+    
+    **Scheduling**: Daily, weekly, month-end
+    
+    **Export Formats**: Excel, PDF, CSV
+    
+    ```typescript
+    interface InventoryValuationLine {
+      sku: string;
+      description: string;
+      category: string;
+      location: string;
+      quantity: number;
+      unitCost: number;
+      totalValue: number;
+      lastUpdated: Date;
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Stock Movement Report">
+    **Purpose**: Track inventory transactions and trends
+    
+    **Contents**:
+    - Beginning balance
+    - Receipts (by supplier)
+    - Picks (by order)
+    - Adjustments (with reasons)
+    - Transfers (between locations)
+    - Ending balance
+    - Variance analysis
+    
+    **Filters**:
+    - Date range
+    - Product category
+    - Location
+    - Transaction type
+    - User
+    
+    **Scheduling**: Daily, weekly, monthly
+  </Accordion>
+  
+  <Accordion title="ABC Analysis Report">
+    **Purpose**: Classify inventory by value and velocity
+    
+    **Methodology**:
+    - Rank products by annual value (quantity × cost)
+    - Calculate cumulative percentage
+    - Classify:
+      - A items: Top 20% by value (typically 80% of total value)
+      - B items: Next 30% by value (typically 15% of total value)
+      - C items: Remaining 50% by value (typically 5% of total value)
+    
+    **Applications**:
+    - Cycle counting frequency
+    - Location optimization
+    - Safety stock levels
+    - Reorder policies
+    - Supplier negotiations
+    
+    **Scheduling**: Quarterly or as needed
+  </Accordion>
+  
+  <Accordion title="Slow Moving & Obsolete Report">
+    **Purpose**: Identify inventory optimization opportunities
+    
+    **Criteria**:
+    - No movement in 90+ days
+    - Declining demand trend
+    - Approaching expiration
+    - Superseded by newer products
+    - Discontinued items
+    
+    **Metrics**:
+    - Days of supply on hand
+    - Last sale date
+    - Quantity on hand vs. demand
+    - Carrying cost
+    - Opportunity cost
+    
+    **Actions**:
+    - Promotional recommendations
+    - Price reduction suggestions
+    - Return to supplier options
+    - Disposal considerations
+    
+    **Scheduling**: Monthly
+  </Accordion>
+  
+  <Accordion title="Inventory Accuracy Report">
+    **Purpose**: Measure and monitor inventory accuracy
+    
+    **Metrics**:
+    - Overall accuracy percentage
+    - Accuracy by category
+    - Accuracy by location
+    - Accuracy by ABC classification
+    - Accuracy trend over time
+    
+    **Cycle Count Results**:
+    - Number of counts performed
+    - Items counted
+    - Discrepancies found
+    - Adjustment quantities
+    - Adjustment values
+    - Root cause summary
+    
+    **Targets**:
+    - A items: 99.5% accuracy
+    - B items: 98% accuracy
+    - C items: 95% accuracy
+    
+    **Scheduling**: Weekly
+  </Accordion>
+</AccordionGroup>
+
+### Order Reports
+
+<AccordionGroup>
+  <Accordion title="Order Fulfillment Report">
+    **Purpose**: Measure fulfillment performance
+    
+    **Metrics**:
+    - Orders received
+    - Orders fulfilled
+    - Fulfillment rate percentage
+    - Average fulfillment time
+    - On-time shipment rate
+    - Back order rate
+    - Cancellation rate
+    
+    **Breakdown By**:
+    - Customer
+    - Product category
+    - Order type (standard, expedited, bulk)
+    - Shipping method
+    - Day of week
+    - Time of day
+    
+    **Scheduling**: Daily, weekly, monthly
+  </Accordion>
+  
+  <Accordion title="Picking Performance Report">
+    **Purpose**: Analyze picking operations efficiency
+    
+    **Individual Performance**:
+    - Orders picked
+    - Lines picked
+    - Units picked
+    - Average pick time
+    - Pick accuracy rate
+    - Errors and corrections
+    - Productivity vs. goal
+    
+    **Team Performance**:
+    - Total orders processed
+    - Peak hour analysis
+    - Capacity utilization
+    - Bottleneck identification
+    - Trend analysis
+    
+    **Scheduling**: Daily, weekly
+  </Accordion>
+  
+  <Accordion title="Shipping Analysis Report">
+    **Purpose**: Optimize shipping costs and performance
+    
+    **Cost Analysis**:
+    - Total shipping costs
+    - Cost per order
+    - Cost by carrier
+    - Cost by service level
+    - Cost by destination
+    - Cost trends
+    
+    **Carrier Performance**:
+    - On-time delivery rate by carrier
+    - Damage rate by carrier
+    - Average transit time
+    - Customer satisfaction by carrier
+    
+    **Optimization Opportunities**:
+    - Rate shopping effectiveness
+    - Packaging optimization
+    - Consolidation potential
+    - Zone skipping opportunities
+    
+    **Scheduling**: Weekly, monthly
+  </Accordion>
+  
+  <Accordion title="Returns Analysis Report">
+    **Purpose**: Understand and reduce return rates
+    
+    **Return Metrics**:
+    - Total returns
+    - Return rate percentage
+    - Return reasons breakdown
+    - Returns by product
+    - Returns by customer
+    - Trend analysis
+    
+    **Financial Impact**:
+    - Value of returns
+    - Processing costs
+    - Recovery percentage
+    - Net loss from returns
+    
+    **Root Cause Analysis**:
+    - Product quality issues
+    - Picking errors
+    - Packing damage
+    - Customer expectation mismatches
+    - Shipping damage
+    
+    **Scheduling**: Monthly
+  </Accordion>
+</AccordionGroup>
+
+### Productivity Reports
+
+<CardGroup cols={2}>
+  <Card title="Labor Productivity" icon="users">
+    Track employee performance, hours worked, and productivity metrics
+  </Card>
+  <Card title="Resource Utilization" icon="chart-gantt">
+    Monitor equipment, space, and system utilization rates
+  </Card>
+  <Card title="Process Efficiency" icon="gauge">
+    Measure cycle times and identify process bottlenecks
+  </Card>
+  <Card title="Quality Metrics" icon="award">
+    Track accuracy rates, error rates, and quality scores
+  </Card>
+</CardGroup>
+
+## Advanced Analytics
+
+### Predictive Analytics
+
+<Note>
+  Predictive analytics uses historical data and machine learning algorithms to forecast future trends and behaviors.
+</Note>
+
+<Tabs>
+  <Tab title="Demand Forecasting">
+    **Capabilities**:
+    - Predict future product demand
+    - Seasonal pattern recognition
+    - Trend identification
+    - Promotion impact analysis
+    - Weather correlation (for agricultural products)
+    
+    **Algorithms Used**:
+    - Time series analysis
+    - Moving averages
+    - Exponential smoothing
+    - Seasonal decomposition
+    - Machine learning models
+    
+    **Applications**:
+    - Reorder point optimization
+    - Safety stock calculation
+    - Purchasing planning
+    - Staffing requirements
+    - Space planning
+    
+    ```typescript
+    interface DemandForecast {
+      sku: string;
+      period: 'daily' | 'weekly' | 'monthly';
+      forecast: {
+        date: Date;
+        predictedQuantity: number;
+        confidence: number; // 0-100%
+        lower Bound: number;
+        upperBound: number;
+      }[];
+      accuracy: number; // historical accuracy percentage
+      lastUpdated: Date;
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Anomaly Detection">
+    **Monitors For**:
+    - Unusual transaction patterns
+    - Inventory discrepancies
+    - Performance outliers
+    - Process deviations
+    - System anomalies
+    
+    **Detection Methods**:
+    - Statistical analysis
+    - Pattern recognition
+    - Threshold monitoring
+    - Comparative analysis
+    - Machine learning
+    
+    **Alerts Generated**:
+    - Potential theft or shrinkage
+    - Data entry errors
+    - Process breakdowns
+    - System issues
+    - Compliance violations
+    
+    **Response Actions**:
+    - Immediate notification
+    - Automatic investigation launch
+    - Workflow suspension if needed
+    - Escalation procedures
+    - Root cause analysis initiation
+  </Tab>
+  
+  <Tab title="Optimization Recommendations">
+    **AI-Powered Suggestions**:
+    - Layout optimization for faster picking
+    - Slotting recommendations by velocity
+    - Staffing level optimization
+    - Reorder point adjustments
+    - Process improvement opportunities
+    
+    **Machine Learning Models**:
+    - Analyze historical performance
+    - Identify successful patterns
+    - Simulate alternative approaches
+    - Calculate expected benefits
+    - Prioritize recommendations
+    
+    **Implementation Support**:
+    - Step-by-step guidance
+    - Impact estimation
+    - Risk assessment
+    - Rollback procedures
+    - Success metrics
+  </Tab>
+</Tabs>
+
+### Data Visualization
+
+Interactive charts and graphs built with modern technologies:
+
+<CardGroup cols={3}>
+  <Card title="Line Charts" icon="chart-line">
+    Trends over time
+  </Card>
+  <Card title="Bar Charts" icon="chart-column">
+    Comparisons between categories
+  </Card>
+  <Card title="Pie Charts" icon="chart-pie">
+    Proportional distributions
+  </Card>
+  <Card title="Heatmaps" icon="table-cells">
+    Location-based intensity
+  </Card>
+  <Card title="Scatter Plots" icon="chart-scatter">
+    Correlation analysis
+  </Card>
+  <Card title="Gauge Charts" icon="gauge-simple-high">
+    Performance vs. targets
+  </Card>
+</CardGroup>
+
+**Interactive Features**:
+- Hover for details
+- Click to drill down
+- Drag to zoom
+- Filter and segment data
+- Export chart images
+- Share via link
+
+## Custom Reports
+
+### Report Builder
+
+Create custom reports without coding:
+
+<Steps>
+  <Step title="Select Data Sources">
+    Choose from available data:
+    - Inventory tables
+    - Order tables
+    - Transaction logs
+    - Performance metrics
+    - Financial data
+  </Step>
+  
+  <Step title="Choose Fields">
+    Select columns to include:
+    - Drag and drop to reorder
+    - Rename column headers
+    - Set data formatting
+    - Apply calculations
+    - Add custom formulas
+  </Step>
+  
+  <Step title="Apply Filters">
+    Narrow down data:
+    - Date ranges
+    - Product categories
+    - Locations
+    - Status values
+    - Custom conditions
+  </Step>
+  
+  <Step title="Configure Grouping">
+    Organize data:
+    - Group by category
+    - Add subtotals
+    - Calculate aggregates
+    - Sort results
+    - Limit rows
+  </Step>
+  
+  <Step title="Design Layout">
+    Format appearance:
+    - Add headers and footers
+    - Insert company logo
+    - Choose fonts and colors
+    - Set page layout
+    - Add charts and graphs
+  </Step>
+  
+  <Step title="Save and Schedule">
+    Configure delivery:
+    - Save report template
+    - Schedule automatic runs
+    - Set email recipients
+    - Choose export format
+    - Set retention period
+  </Step>
+</Steps>
+
+```typescript
+// Custom report definition
+interface CustomReport {
+  id: string;
+  name: string;
+  description?: string;
+  dataSource: string;
+  fields: ReportField[];
+  filters: ReportFilter[];
+  grouping?: ReportGrouping;
+  sorting: ReportSort[];
+  formatting: ReportFormatting;
+  schedule?: ReportSchedule;
+}
+
+interface ReportField {
+  name: string;
+  label: string;
+  type: 'string' | 'number' | 'date' | 'boolean';
+  format?: string;
+  calculation?: 'sum' | 'avg' | 'count' | 'min' | 'max';
+}
+```
+
+## Export Options
+
+<Tabs>
+  <Tab title="Excel">
+    **Features**:
+    - Multiple worksheets
+    - Formatted cells
+    - Charts and graphs
+    - Pivot tables
+    - Formulas preserved
+    - Conditional formatting
+    
+    **Use Cases**:
+    - Further analysis needed
+    - Financial reporting
+    - Data manipulation
+    - Presentations
+  </Tab>
+  
+  <Tab title="PDF">
+    **Features**:
+    - Professional formatting
+    - Page breaks optimized
+    - Headers and footers
+    - Company branding
+    - Print-ready
+    - Secure/encrypted option
+    
+    **Use Cases**:
+    - Executive reports
+    - Customer-facing documents
+    - Audit documentation
+    - Archival
+  </Tab>
+  
+  <Tab title="CSV">
+    **Features**:
+    - Raw data export
+    - Universal compatibility
+    - Small file size
+    - Easy imports
+    - No formatting
+    
+    **Use Cases**:
+    - Data integration
+    - Database imports
+    - Third-party analysis
+    - Bulk processing
+  </Tab>
+  
+  <Tab title="API">
+    **Features**:
+    - Real-time data access
+    - JSON format
+    - RESTful endpoints
+    - Authentication required
+    - Rate limiting applied
+    - Webhook support
+    
+    **Use Cases**:
+    - System integration
+    - Custom dashboards
+    - Business intelligence tools
+    - Automated workflows
+  </Tab>
+</Tabs>
+
+## Scheduling & Automation
+
+### Scheduled Reports
+
+Automate report delivery:
+
+<AccordionGroup>
+  <Accordion title="Daily Reports">
+    **Common Daily Reports**:
+    - Overnight order summary
+    - Inventory changes
+    - Stock alerts
+    - Performance metrics
+    - Exception report
+    
+    **Delivery Time**: Early morning (6:00 AM)
+    
+    **Recipients**: Operations team, managers
+  </Accordion>
+  
+  <Accordion title="Weekly Reports">
+    **Common Weekly Reports**:
+    - Week-over-week performance
+    - Productivity analysis
+    - Accuracy metrics
+    - Cost analysis
+    - Customer metrics
+    
+    **Delivery Time**: Monday morning (8:00 AM)
+    
+    **Recipients**: Management, executives
+  </Accordion>
+  
+  <Accordion title="Monthly Reports">
+    **Common Monthly Reports**:
+    - Monthly performance summary
+    - Financial analysis
+    - Inventory valuation
+    - Trend analysis
+    - Strategic metrics
+    
+    **Delivery Time**: First business day of month
+    
+    **Recipients**: Executives, finance, stakeholders
+  </Accordion>
+  
+  <Accordion title="Event-Triggered Reports">
+    **Trigger Conditions**:
+    - Inventory below threshold
+    - Performance below target
+    - Error rate spike
+    - Large order received
+    - System anomaly detected
+    
+    **Immediate Delivery**: When condition occurs
+    
+    **Recipients**: Relevant stakeholders based on trigger
+  </Accordion>
+</AccordionGroup>
+
+### Email Configuration
+
+```typescript
+// Report email configuration
+interface ReportEmailConfig {
+  reportId: string;
+  schedule: {
+    frequency: 'daily' | 'weekly' | 'monthly' | 'event';
+    time?: string; // HH:MM format
+    dayOfWeek?: number; // 0-6 for weekly
+    dayOfMonth?: number; // 1-31 for monthly
+    eventTrigger?: string; // for event-based
+  };
+  recipients: {
+    to: string[];
+    cc?: string[];
+    bcc?: string[];
+  };
+  format: 'xlsx' | 'pdf' | 'csv';
+  subject: string;
+  body?: string;
+  attachData: boolean; // false = link only
+}
+```
+
+## Performance Monitoring
+
+### System Performance
+
+Monitor reporting system health:
+
+- **Report Generation Time**: Track time to generate each report
+- **Query Performance**: Optimize slow database queries
+- **Export Speed**: Monitor export operation duration
+- **Email Delivery**: Confirm successful delivery
+- **Error Rate**: Track and investigate failures
+
+<Warning>
+  Large reports with extensive historical data may take several minutes to generate. Consider using filters or shorter date ranges for faster results.
+</Warning>
+
+### User Activity
+
+Track report usage analytics:
+
+- Most viewed reports
+- Most exported reports
+- User engagement metrics
+- Report effectiveness
+- Feature utilization
+- User feedback
+
+## Best Practices
+
+### Report Design
+
+1. **Keep It Simple**: Focus on key metrics, avoid clutter
+2. **Use Visual Hierarchy**: Most important information first
+3. **Consistent Formatting**: Maintain standards across all reports
+4. **Clear Labels**: Use descriptive, unambiguous labels
+5. **Appropriate Charts**: Choose chart types that fit the data
+6. **Include Context**: Add comparison periods and benchmarks
+7. **Actionable Insights**: Highlight items requiring attention
+
+### Data Accuracy
+
+<Note>
+  Reports are only valuable if the underlying data is accurate. Maintain data quality through proper processes and regular audits.
+</Note>
+
+**Ensure Accuracy By**:
+- Regular cycle counting
+- Transaction verification
+- User training
+- System validation
+- Periodic audits
+- Error investigation
+- Process documentation
+
+### Security & Privacy
+
+<AccordionGroup>
+  <Accordion title="Access Control">
+    Control who can view sensitive reports:
+    - Role-based permissions
+    - Report-level security
+    - Field-level security
+    - Data masking options
+    - Audit trail of access
+  </Accordion>
+  
+  <Accordion title="Data Retention">
+    Manage report and data retention:
+    - Define retention periods
+    - Automatic archival
+    - Secure deletion
+    - Compliance requirements
+    - Storage optimization
+  </Accordion>
+  
+  <Accordion title="Export Security">
+    Secure exported reports:
+    - PDF encryption options
+    - Watermarking
+    - Download tracking
+    - Expiring links
+    - Confidentiality notices
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Report generation timeout">
+    **Symptom**: Report fails to generate or times out
+    
+    **Solutions**:
+    1. Reduce date range
+    2. Apply more specific filters
+    3. Remove unnecessary columns
+    4. Simplify calculations
+    5. Run during off-peak hours
+    6. Contact support for database optimization
+  </Accordion>
+  
+  <Accordion title="Missing or incorrect data">
+    **Symptom**: Report shows unexpected or missing values
+    
+    **Solutions**:
+    1. Verify filter settings
+    2. Check date range selection
+    3. Confirm data has been synced
+    4. Review source transaction status
+    5. Check for system delays
+    6. Refresh and regenerate report
+  </Accordion>
+  
+  <Accordion title="Scheduled report not received">
+    **Symptom**: Expected report email didn't arrive
+    
+    **Solutions**:
+    1. Check spam/junk folder
+    2. Verify email address in configuration
+    3. Check schedule settings
+    4. Review report generation logs
+    5. Check email server status
+    6. Verify report hasn't been paused
+    7. Regenerate and send manually
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Inventory Management" icon="boxes-stacked" href="/features/inventory-management">
+    Explore inventory management capabilities
+  </Card>
+  <Card title="Stock Tracking" icon="chart-line" href="/features/stock-tracking">
+    Learn about real-time stock monitoring
+  </Card>
+  <Card title="Order Processing" icon="box" href="/features/order-processing">
+    Understand order fulfillment workflows
+  </Card>
+  <Card title="Dashboard Guide" icon="gauge" href="/guides/dashboard">
+    Master the analytics dashboard interface
+  </Card>
+</CardGroup>

@@ -1,0 +1,577 @@
+---
+title: 'Authentication'
+description: 'Authentication methods and token management for the WMS API'
+icon: 'key'
+---
+
+## Overview
+
+The Syngenta WMS API uses JWT (JSON Web Token) based authentication. All API requests must include a valid access token in the Authorization header.
+
+## Authentication Flow
+
+1. **Login** - Exchange credentials for access and refresh tokens
+2. **API Requests** - Include access token in Authorization header
+3. **Token Refresh** - Use refresh token to obtain new access token when expired
+4. **Logout** - Invalidate tokens when session ends
+
+## Login
+
+Authenticate with username and password to receive access and refresh tokens.
+
+### Endpoint
+
+```http
+POST /api/v1/auth/login
+```
+
+### Request Body
+
+<ParamField body="email" type="string" required>
+  User's email address
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  User's password
+</ParamField>
+
+<ParamField body="rememberMe" type="boolean" default="false">
+  Extend refresh token expiration to 30 days
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api.syngenta-wms.com/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@syngenta.com",
+    "password": "SecurePassword123!",
+    "rememberMe": false
+  }'
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.syngenta-wms.com/api/v1/auth/login', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    email: 'user@syngenta.com',
+    password: 'SecurePassword123!',
+    rememberMe: false
+  })
+});
+
+const data = await response.json();
+const { accessToken, refreshToken } = data.data;
+
+// Store tokens securely
+localStorage.setItem('accessToken', accessToken);
+localStorage.setItem('refreshToken', refreshToken);
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    'https://api.syngenta-wms.com/api/v1/auth/login',
+    json={
+        'email': 'user@syngenta.com',
+        'password': 'SecurePassword123!',
+        'rememberMe': False
+    }
+)
+
+data = response.json()
+access_token = data['data']['accessToken']
+refresh_token = data['data']['refreshToken']
+```
+
+</CodeGroup>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  Indicates if the request was successful
+</ResponseField>
+
+<ResponseField name="data" type="object">
+  <ResponseField name="accessToken" type="string">
+    JWT access token (expires in 1 hour)
+  </ResponseField>
+  
+  <ResponseField name="refreshToken" type="string">
+    Refresh token for obtaining new access tokens (expires in 7 days, or 30 days with rememberMe)
+  </ResponseField>
+  
+  <ResponseField name="expiresIn" type="number">
+    Access token expiration time in seconds (3600)
+  </ResponseField>
+  
+  <ResponseField name="tokenType" type="string">
+    Token type (always "Bearer")
+  </ResponseField>
+  
+  <ResponseField name="user" type="object">
+    <ResponseField name="id" type="string">
+      User ID
+    </ResponseField>
+    
+    <ResponseField name="email" type="string">
+      User email
+    </ResponseField>
+    
+    <ResponseField name="name" type="string">
+      User full name
+    </ResponseField>
+    
+    <ResponseField name="role" type="string">
+      User role (admin, manager, operator, viewer)
+    </ResponseField>
+    
+    <ResponseField name="warehouse" type="string">
+      Assigned warehouse code
+    </ResponseField>
+  </ResponseField>
+</ResponseField>
+
+```json Response Example
+{
+  "success": true,
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expiresIn": 3600,
+    "tokenType": "Bearer",
+    "user": {
+      "id": "usr_123456",
+      "email": "user@syngenta.com",
+      "name": "John Doe",
+      "role": "manager",
+      "warehouse": "WH001"
+    }
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T10:30:00Z",
+    "requestId": "req_abc123"
+  }
+}
+```
+
+## Using Access Tokens
+
+Include the access token in the Authorization header for all authenticated requests:
+
+```http
+Authorization: Bearer {access_token}
+```
+
+<Warning>
+  Never expose access tokens in client-side code or logs. Store tokens securely and transmit only over HTTPS.
+</Warning>
+
+### Example Request
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET https://api.syngenta-wms.com/api/v1/inventory \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json"
+```
+
+```javascript JavaScript
+const accessToken = localStorage.getItem('accessToken');
+
+const response = await fetch('https://api.syngenta-wms.com/api/v1/inventory', {
+  headers: {
+    'Authorization': `Bearer ${accessToken}`,
+    'Content-Type': 'application/json'
+  }
+});
+```
+
+```python Python
+headers = {
+    'Authorization': f'Bearer {access_token}',
+    'Content-Type': 'application/json'
+}
+
+response = requests.get(
+    'https://api.syngenta-wms.com/api/v1/inventory',
+    headers=headers
+)
+```
+
+</CodeGroup>
+
+## Refresh Token
+
+When the access token expires, use the refresh token to obtain a new access token without requiring the user to log in again.
+
+### Endpoint
+
+```http
+POST /api/v1/auth/refresh
+```
+
+### Request Body
+
+<ParamField body="refreshToken" type="string" required>
+  The refresh token received during login
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api.syngenta-wms.com/api/v1/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }'
+```
+
+```javascript JavaScript
+const refreshToken = localStorage.getItem('refreshToken');
+
+const response = await fetch('https://api.syngenta-wms.com/api/v1/auth/refresh', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    refreshToken
+  })
+});
+
+const data = await response.json();
+localStorage.setItem('accessToken', data.data.accessToken);
+```
+
+```python Python
+response = requests.post(
+    'https://api.syngenta-wms.com/api/v1/auth/refresh',
+    json={'refreshToken': refresh_token}
+)
+
+data = response.json()
+access_token = data['data']['accessToken']
+```
+
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expiresIn": 3600,
+    "tokenType": "Bearer"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T11:30:00Z",
+    "requestId": "req_def456"
+  }
+}
+```
+
+## Logout
+
+Invalidate the current refresh token and access token.
+
+### Endpoint
+
+```http
+POST /api/v1/auth/logout
+```
+
+### Headers
+
+```http
+Authorization: Bearer {access_token}
+```
+
+### Request Body
+
+<ParamField body="refreshToken" type="string" required>
+  The refresh token to invalidate
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api.syngenta-wms.com/api/v1/auth/logout \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }'
+```
+
+```javascript JavaScript
+const accessToken = localStorage.getItem('accessToken');
+const refreshToken = localStorage.getItem('refreshToken');
+
+await fetch('https://api.syngenta-wms.com/api/v1/auth/logout', {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${accessToken}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ refreshToken })
+});
+
+// Clear stored tokens
+localStorage.removeItem('accessToken');
+localStorage.removeItem('refreshToken');
+```
+
+```python Python
+requests.post(
+    'https://api.syngenta-wms.com/api/v1/auth/logout',
+    headers={'Authorization': f'Bearer {access_token}'},
+    json={'refreshToken': refresh_token}
+)
+```
+
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Logged out successfully"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T12:00:00Z",
+    "requestId": "req_ghi789"
+  }
+}
+```
+
+## Get Current User
+
+Retrieve information about the currently authenticated user.
+
+### Endpoint
+
+```http
+GET /api/v1/auth/me
+```
+
+### Headers
+
+```http
+Authorization: Bearer {access_token}
+```
+
+### Request Example
+
+<CodeGroup>
+
+```bash cURL
+curl -X GET https://api.syngenta-wms.com/api/v1/auth/me \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+```javascript JavaScript
+const response = await fetch('https://api.syngenta-wms.com/api/v1/auth/me', {
+  headers: {
+    'Authorization': `Bearer ${accessToken}`
+  }
+});
+
+const data = await response.json();
+const user = data.data;
+```
+
+```python Python
+response = requests.get(
+    'https://api.syngenta-wms.com/api/v1/auth/me',
+    headers={'Authorization': f'Bearer {access_token}'}
+)
+
+user = response.json()['data']
+```
+
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "usr_123456",
+    "email": "user@syngenta.com",
+    "name": "John Doe",
+    "role": "manager",
+    "warehouse": "WH001",
+    "permissions": [
+      "inventory.read",
+      "inventory.write",
+      "orders.read",
+      "orders.write",
+      "reports.read"
+    ],
+    "createdAt": "2025-01-15T08:00:00Z",
+    "lastLoginAt": "2026-03-12T10:30:00Z"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T10:35:00Z",
+    "requestId": "req_jkl012"
+  }
+}
+```
+
+## Token Expiration
+
+<Note>
+  Access tokens expire after 1 hour. Refresh tokens expire after 7 days (or 30 days with rememberMe).
+</Note>
+
+Implement automatic token refresh to maintain seamless user experience:
+
+```javascript JavaScript Example
+class ApiClient {
+  async request(url, options = {}) {
+    let accessToken = localStorage.getItem('accessToken');
+    
+    // Add auth header
+    options.headers = {
+      ...options.headers,
+      'Authorization': `Bearer ${accessToken}`
+    };
+    
+    let response = await fetch(url, options);
+    
+    // If token expired, refresh and retry
+    if (response.status === 401) {
+      const refreshToken = localStorage.getItem('refreshToken');
+      
+      const refreshResponse = await fetch('/api/v1/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken })
+      });
+      
+      if (refreshResponse.ok) {
+        const data = await refreshResponse.json();
+        accessToken = data.data.accessToken;
+        localStorage.setItem('accessToken', accessToken);
+        
+        // Retry original request with new token
+        options.headers['Authorization'] = `Bearer ${accessToken}`;
+        response = await fetch(url, options);
+      } else {
+        // Refresh failed, redirect to login
+        window.location.href = '/login';
+        throw new Error('Authentication failed');
+      }
+    }
+    
+    return response;
+  }
+}
+```
+
+## API Keys (Optional)
+
+For server-to-server integrations, API keys can be used instead of JWT tokens.
+
+<Warning>
+  API keys provide full access to your account. Keep them secure and never expose them in client-side code.
+</Warning>
+
+### Using API Keys
+
+Include the API key in the `X-API-Key` header:
+
+```http
+X-API-Key: sk_live_1234567890abcdef
+```
+
+### Example
+
+```bash
+curl -X GET https://api.syngenta-wms.com/api/v1/inventory \
+  -H "X-API-Key: sk_live_1234567890abcdef" \
+  -H "Content-Type: application/json"
+```
+
+<Note>
+  Contact your account manager to generate API keys for your organization.
+</Note>
+
+## Permissions
+
+Access to API endpoints is controlled by role-based permissions:
+
+| Role | Permissions |
+|------|-------------|
+| **Admin** | Full access to all endpoints |
+| **Manager** | Read/write access to inventory, orders, and reports |
+| **Operator** | Read/write access to inventory and orders (limited) |
+| **Viewer** | Read-only access to inventory and reports |
+
+## Error Responses
+
+### Invalid Credentials
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Invalid email or password"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T10:30:00Z",
+    "requestId": "req_error1"
+  }
+}
+```
+
+### Expired Token
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "TOKEN_EXPIRED",
+    "message": "Access token has expired"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T11:30:00Z",
+    "requestId": "req_error2"
+  }
+}
+```
+
+### Invalid Token
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_TOKEN",
+    "message": "Invalid or malformed token"
+  },
+  "metadata": {
+    "timestamp": "2026-03-12T11:30:00Z",
+    "requestId": "req_error3"
+  }
+}
+```

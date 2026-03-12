@@ -1,0 +1,341 @@
+---
+title: 'Inventory Management'
+description: 'Comprehensive inventory management capabilities for warehouse operations'
+icon: 'boxes-stacked'
+---
+
+## Overview
+
+The Inventory Management system provides a centralized platform for managing all warehouse inventory operations. Built with Next.js 15+ and TypeScript, it delivers real-time visibility into stock levels, locations, and movements across your entire warehouse network.
+
+<Note>
+  The inventory management module integrates seamlessly with order processing and reporting systems for a unified warehouse management experience.
+</Note>
+
+## Key Capabilities
+
+<CardGroup cols={2}>
+  <Card title="Real-Time Tracking" icon="radar">
+    Monitor inventory levels in real-time with automatic updates and notifications for low stock levels.
+  </Card>
+  <Card title="Multi-Location Support" icon="warehouse">
+    Manage inventory across multiple warehouse locations with unified visibility.
+  </Card>
+  <Card title="Batch Management" icon="layer-group">
+    Track inventory by batch numbers, expiration dates, and lot codes for compliance.
+  </Card>
+  <Card title="Smart Categorization" icon="folder-tree">
+    Organize products with flexible categorization and tagging systems.
+  </Card>
+</CardGroup>
+
+## Feature Details
+
+### Inventory Dashboard
+
+The inventory dashboard provides at-a-glance insights into your warehouse operations:
+
+- **Stock Overview**: Real-time view of total inventory value and item counts
+- **Location Heat Maps**: Visual representation of inventory distribution
+- **Alert Center**: Notifications for low stock, expiring items, and reorder points
+- **Quick Actions**: Fast access to common inventory operations
+
+<Tabs>
+  <Tab title="Desktop View">
+    The desktop dashboard leverages Next.js Server Components for optimal performance, rendering critical inventory data server-side while maintaining interactive elements on the client.
+  </Tab>
+  <Tab title="Mobile View">
+    The responsive mobile interface adapts to smaller screens, prioritizing key metrics and actions for warehouse floor operations.
+  </Tab>
+</Tabs>
+
+### Product Management
+
+#### Adding New Products
+
+Add products to your inventory with comprehensive details:
+
+1. Navigate to **Inventory** → **Add Product**
+2. Enter product information:
+   - SKU and barcode
+   - Product name and description
+   - Category and subcategory
+   - Dimensions and weight
+   - Storage requirements
+3. Set initial stock levels and reorder points
+4. Configure location assignments
+5. Save and activate
+
+<Warning>
+  Ensure SKU numbers are unique across your entire inventory system to prevent conflicts in order processing.
+</Warning>
+
+#### Bulk Import
+
+Import large product catalogs using CSV or Excel files:
+
+```typescript
+// Example product import structure
+interface ProductImport {
+  sku: string;
+  name: string;
+  category: string;
+  quantity: number;
+  location: string;
+  reorderPoint: number;
+  unitPrice: number;
+}
+```
+
+### Stock Adjustments
+
+<Accordion title="Manual Adjustments">
+  Manually adjust inventory levels for cycle counts, damaged goods, or corrections:
+  
+  1. Select the product from inventory list
+  2. Click **Adjust Stock**
+  3. Enter adjustment quantity (positive or negative)
+  4. Provide reason code and notes
+  5. Submit for approval (if required)
+  6. Changes are logged in audit trail
+</Accordion>
+
+<Accordion title="Automated Adjustments">
+  The system automatically adjusts inventory based on:
+  
+  - Incoming shipments and receiving
+  - Order fulfillment and picking
+  - Returns processing
+  - Quality control holds
+  - Transfer operations between locations
+</Accordion>
+
+### Location Management
+
+#### Zone Configuration
+
+Organize your warehouse into logical zones:
+
+- **Receiving**: Incoming shipment staging areas
+- **Storage**: Primary inventory locations
+- **Picking**: High-velocity item zones
+- **Packing**: Order preparation areas
+- **Shipping**: Outbound staging zones
+- **Quarantine**: Quality hold locations
+
+#### Location Hierarchy
+
+```typescript
+// Location structure in the system
+interface Location {
+  id: string;
+  code: string;
+  zone: string;
+  aisle: string;
+  rack: string;
+  shelf: string;
+  bin: string;
+  capacity: number;
+  currentOccupancy: number;
+  status: 'active' | 'inactive' | 'maintenance';
+}
+```
+
+### Inventory Attributes
+
+Track detailed product attributes for agricultural products:
+
+<CardGroup cols={3}>
+  <Card title="Batch Tracking" icon="hashtag">
+    Track by batch number for traceability
+  </Card>
+  <Card title="Expiration Dates" icon="calendar">
+    Monitor and alert on product expiration
+  </Card>
+  <Card title="Serial Numbers" icon="barcode">
+    Individual item-level tracking
+  </Card>
+  <Card title="Lot Codes" icon="tag">
+    Regulatory compliance tracking
+  </Card>
+  <Card title="Storage Conditions" icon="temperature-quarter">
+    Temperature and humidity requirements
+  </Card>
+  <Card title="Handling Instructions" icon="hand">
+    Special handling and safety notes
+  </Card>
+</CardGroup>
+
+## Integration Features
+
+### Real-Time Sync
+
+The system uses Next.js Server-Sent Events for real-time updates:
+
+```typescript
+// Real-time inventory updates
+import { useEffect, useState } from 'react';
+
+export function useInventoryUpdates(productId: string) {
+  const [stockLevel, setStockLevel] = useState<number>(0);
+
+  useEffect(() => {
+    const eventSource = new EventSource(`/api/inventory/${productId}/stream`);
+    
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      setStockLevel(data.quantity);
+    };
+
+    return () => eventSource.close();
+  }, [productId]);
+
+  return stockLevel;
+}
+```
+
+### API Integration
+
+Connect with external systems via REST API:
+
+- ERP system synchronization
+- E-commerce platform integration
+- Supply chain management systems
+- Third-party logistics (3PL) providers
+
+## User Interface
+
+Built with modern technologies for optimal performance:
+
+<Note>
+  **Tech Stack**: Next.js 15+ (App Router), TypeScript, Tailwind CSS v4, shadcn/ui components, @hugeicons/react
+</Note>
+
+### Design Principles
+
+The interface follows Syngenta's brand identity combined with Apple-inspired design:
+
+- **Syngenta Purple** (#702F8A): Primary actions and branding
+- **Syngenta Green** (#00A04A): Success states and confirmations
+- **Vibrant Magenta** (#E20074): Alerts and important actions
+- **Clean Typography**: Inter font for clarity and readability
+- **Generous Whitespace**: Uncluttered interface for focus
+- **Smooth Animations**: Framer Motion for fluid transitions
+
+### Accessibility
+
+The inventory management interface is built with accessibility in mind:
+
+- Semantic HTML elements for screen readers
+- ARIA labels for all interactive elements
+- Keyboard navigation support throughout
+- WCAG AA compliant color contrast
+- Focus indicators on all interactive elements
+
+## Best Practices
+
+### Daily Operations
+
+1. **Morning Review**: Check overnight inventory changes and alerts
+2. **Cycle Counts**: Perform regular cycle counts for high-value items
+3. **Reorder Points**: Review and adjust reorder points based on demand patterns
+4. **Location Optimization**: Monitor location utilization and optimize placement
+5. **Audit Trail**: Review transaction logs for discrepancies
+
+### Data Accuracy
+
+<Accordion title="Maintaining Accurate Counts">
+  - Conduct regular cycle counts (daily for A items, weekly for B items, monthly for C items)
+  - Investigate variances immediately
+  - Use barcode scanning for all transactions
+  - Train staff on proper inventory procedures
+  - Review audit logs for unusual patterns
+</Accordion>
+
+<Accordion title="Quality Control">
+  - Implement receiving inspection processes
+  - Use quarantine locations for incoming shipments
+  - Track and document quality issues
+  - Maintain proper storage conditions
+  - Monitor expiration dates proactively
+</Accordion>
+
+### Performance Optimization
+
+The system is optimized for large-scale operations:
+
+- **Server Components**: Inventory lists render server-side for faster initial load
+- **Lazy Loading**: Component code splits for optimal performance
+- **Optimistic Updates**: UI updates immediately while syncing with server
+- **Caching**: Smart caching strategies for frequently accessed data
+- **Image Optimization**: Next.js Image component for product photos
+
+## Reporting
+
+Generate comprehensive inventory reports:
+
+- **Stock Valuation Report**: Total inventory value by category
+- **Movement History**: Transaction logs and audit trail
+- **ABC Analysis**: Product classification by value and velocity
+- **Aging Report**: Slow-moving and obsolete inventory
+- **Reorder Recommendations**: Automated purchasing suggestions
+- **Location Utilization**: Space optimization metrics
+
+<Card title="Export Options" icon="file-export">
+  Export reports in multiple formats: PDF, Excel, CSV, or print directly from the browser.
+</Card>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Stock count discrepancies">
+    **Symptom**: Physical count doesn't match system count
+    
+    **Solutions**:
+    1. Check recent transactions for the item
+    2. Verify all receipts and shipments were recorded
+    3. Review audit trail for unauthorized changes
+    4. Conduct physical recount
+    5. Investigate location accuracy
+    6. Create adjustment with documented reason
+  </Accordion>
+  
+  <Accordion title="Slow performance with large inventories">
+    **Symptom**: Dashboard or lists loading slowly
+    
+    **Solutions**:
+    1. Use filters to narrow results
+    2. Implement pagination for large lists
+    3. Archive inactive products
+    4. Clear browser cache
+    5. Contact support for database optimization
+  </Accordion>
+  
+  <Accordion title="Missing products in search">
+    **Symptom**: Cannot find product that exists in system
+    
+    **Solutions**:
+    1. Check product status (active vs. inactive)
+    2. Verify search terms (try SKU or barcode)
+    3. Review category filters
+    4. Check user permissions for that product category
+    5. Clear search cache and retry
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Stock Tracking" icon="chart-line" href="/features/stock-tracking">
+    Learn about real-time stock monitoring and alerts
+  </Card>
+  <Card title="Order Processing" icon="box" href="/features/order-processing">
+    Discover how orders integrate with inventory
+  </Card>
+  <Card title="Reporting & Analytics" icon="chart-bar" href="/features/reporting-analytics">
+    Explore inventory analytics and insights
+  </Card>
+  <Card title="User Guide" icon="book" href="/guides/dashboard">
+    Get started with the dashboard interface
+  </Card>
+</CardGroup>

@@ -1,0 +1,462 @@
+---
+title: 'Deployment'
+description: 'Deploy the Syngenta Warehouse Management System to production with Vercel'
+icon: 'rocket'
+---
+
+## Deployment Platform
+
+The application is deployed on **Vercel**, the platform built by the creators of Next.js. Vercel provides:
+
+- **Zero-config deployments** for Next.js applications
+- **Automatic CI/CD** from GitHub
+- **Preview deployments** for every pull request
+- **Edge network** for global performance
+- **Built-in analytics** and monitoring
+
+<Info>
+  Vercel automatically detects Next.js projects and configures optimal build settings.
+</Info>
+
+## Deployment Workflow
+
+The project follows a Git-based deployment workflow:
+
+```mermaid
+graph LR
+    A[Local Development] --> B[Feature Branch]
+    B --> C[Push to GitHub]
+    C --> D[Vercel Preview]
+    D --> E[Review & Test]
+    E --> F[Merge to Main]
+    F --> G[Production Deploy]
+```
+
+### Branch Strategy
+
+- **`main`** - Production branch (protected)
+- **`feature/*`** - Feature development branches
+- **`fix/*`** - Bug fix branches
+- **`refactor/*`** - Code refactoring branches
+
+## Feature Development Process
+
+<Steps>
+  <Step title="Create a feature branch">
+    Start by creating a new branch from main:
+
+    ```bash
+    git checkout main
+    git pull origin main
+    git checkout -b feature/your-feature-name
+    ```
+  </Step>
+
+  <Step title="Develop and test locally">
+    Make changes and test in your local environment:
+
+    ```bash
+    bun run dev
+    bun run typecheck
+    bun run lint
+    ```
+  </Step>
+
+  <Step title="Commit and push changes">
+    Follow conventional commit format:
+
+    ```bash
+    git add .
+    git commit -m "feat: add inventory dashboard"
+    git push origin feature/your-feature-name
+    ```
+
+    <Tip>
+      Use conventional commit prefixes:
+      - `feat:` - New features
+      - `fix:` - Bug fixes
+      - `refactor:` - Code refactoring
+      - `style:` - UI/styling changes
+      - `docs:` - Documentation updates
+      - `chore:` - Maintenance tasks
+    </Tip>
+  </Step>
+
+  <Step title="Create a pull request">
+    Create a PR using GitHub CLI or web interface:
+
+    <CodeGroup>
+      ```bash GitHub CLI
+      gh pr create --title "Feature: inventory dashboard" --body "Adds new inventory management dashboard with real-time stock levels"
+      ```
+
+      ```bash Web Interface
+      # Navigate to GitHub and create PR manually
+      # https://github.com/your-org/warehouse-management-app/pulls
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Review preview deployment">
+    Vercel automatically creates a preview deployment for your PR. The preview URL will be posted as a comment by the Vercel bot.
+
+    ```bash
+    # Check deployment status
+    vercel ls
+    ```
+
+    Share the preview URL with stakeholders for review.
+  </Step>
+
+  <Step title="Merge after approval">
+    **Important**: Wait for user approval before merging.
+
+    ```bash
+    # Merge via CLI (after approval)
+    gh pr merge --merge
+    ```
+
+    <Warning>
+      Never merge PRs automatically. Always wait for explicit user approval.
+    </Warning>
+  </Step>
+
+  <Step title="Production deployment">
+    Once merged to main, Vercel automatically deploys to production.
+
+    The deployment typically completes in 1-2 minutes.
+  </Step>
+</Steps>
+
+## Vercel Configuration
+
+### Automatic Deployments
+
+Vercel monitors your GitHub repository:
+
+| Branch | Deployment Type | URL Pattern |
+|--------|----------------|-------------|
+| `main` | Production | `your-app.vercel.app` |
+| Feature branches | Preview | `your-app-git-branch-name.vercel.app` |
+| Pull requests | Preview | `your-app-pr-123.vercel.app` |
+
+### Build Settings
+
+Vercel automatically detects Next.js and uses optimal settings:
+
+```json
+{
+  "buildCommand": "next build",
+  "outputDirectory": ".next",
+  "installCommand": "bun install",
+  "devCommand": "next dev"
+}
+```
+
+## Environment Variables
+
+Manage environment variables in Vercel dashboard:
+
+<Steps>
+  <Step title="Access Vercel dashboard">
+    Navigate to your project settings: `https://vercel.com/your-org/your-app/settings`
+  </Step>
+
+  <Step title="Add environment variables">
+    Go to **Settings** → **Environment Variables**
+
+    Add variables for different environments:
+    - Production
+    - Preview
+    - Development
+  </Step>
+
+  <Step title="Reference in code">
+    Access environment variables in your application:
+
+    ```tsx
+    // Server-side (RSC, API routes)
+    const apiKey = process.env.API_KEY
+
+    // Client-side (must be prefixed with NEXT_PUBLIC_)
+    const publicKey = process.env.NEXT_PUBLIC_API_URL
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  Never commit sensitive data to git. Use environment variables for API keys, database credentials, and secrets.
+</Warning>
+
+## Local Environment Variables
+
+For local development, create a `.env.local` file:
+
+```bash .env.local
+# Database
+DATABASE_URL="postgresql://..."
+
+# API Keys
+API_KEY="your-api-key"
+
+# Public variables (accessible in browser)
+NEXT_PUBLIC_API_URL="https://api.example.com"
+```
+
+The `.env.local` file is automatically ignored by git.
+
+## Deployment Commands
+
+### Using Vercel CLI
+
+Install Vercel CLI for manual deployments:
+
+<CodeGroup>
+  ```bash Install
+  bun add -g vercel
+  ```
+
+  ```bash Login
+  vercel login
+  ```
+
+  ```bash Deploy Preview
+  vercel
+  ```
+
+  ```bash Deploy Production
+  vercel --prod
+  ```
+</CodeGroup>
+
+### Checking Deployment Status
+
+```bash
+# List all deployments
+vercel ls
+
+# Get deployment details
+vercel inspect <deployment-url>
+
+# View deployment logs
+vercel logs <deployment-url>
+```
+
+## GitHub Integration
+
+### Pull Request Workflow
+
+When you create a PR, Vercel automatically:
+
+1. **Builds** your changes
+2. **Deploys** to a preview URL
+3. **Comments** on the PR with the preview link
+4. **Runs checks** and reports build status
+
+### PR Checks
+
+Vercel runs these checks on every PR:
+
+- ✓ Build successful
+- ✓ Type checking passed
+- ✓ No build errors
+- ✓ Preview deployment ready
+
+### Using GitHub CLI
+
+Manage PRs efficiently with GitHub CLI:
+
+```bash
+# Create PR
+gh pr create --title "Title" --body "Description"
+
+# List PRs
+gh pr list
+
+# View PR status (avoid deprecated API)
+gh pr view <pr-number> --json title,state,url,mergeable,reviewDecision
+
+# Check if merged
+gh pr view <pr-number> --json state,mergedAt,mergedBy,url
+
+# Merge PR (after approval only)
+gh pr merge <pr-number> --merge
+```
+
+<Tip>
+  Always use `gh pr view --json` with specific fields to avoid errors from GitHub's deprecated Projects API.
+</Tip>
+
+## Build Optimization
+
+The production build is automatically optimized:
+
+### Next.js Optimizations
+
+- **Code splitting** - Automatic per-route code splitting
+- **Image optimization** - Automatic image resizing and WebP conversion
+- **Font optimization** - Self-hosted Google Fonts with zero layout shift
+- **JavaScript minification** - Automatic via SWC compiler
+- **CSS optimization** - PostCSS with Tailwind purging
+
+### Build Output
+
+Run `bun run build` to see build analysis:
+
+```bash
+bun run build
+
+# Output shows:
+# - Page sizes
+# - First Load JS size
+# - Static pages (○)
+# - Server-rendered pages (ƒ)
+# - Edge runtime pages (ℇ)
+```
+
+## Monitoring & Analytics
+
+### Vercel Analytics
+
+Enable analytics in Vercel dashboard:
+
+- **Web Vitals** - Core Web Vitals metrics
+- **Real User Monitoring** - Performance data from real users
+- **Audience insights** - Visitor demographics
+
+### Error Tracking
+
+Integrate error tracking (optional):
+
+```bash
+bun add @vercel/analytics @vercel/speed-insights
+```
+
+```tsx app/layout.tsx
+import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/next'
+
+export default function RootLayout({ children }) {
+  return (
+    <html>
+      <body>
+        {children}
+        <Analytics />
+        <SpeedInsights />
+      </body>
+    </html>
+  )
+}
+```
+
+## Rollback Strategy
+
+If issues occur in production:
+
+<Steps>
+  <Step title="Identify the issue">
+    Check Vercel dashboard for deployment logs and errors.
+  </Step>
+
+  <Step title="Instant rollback">
+    In Vercel dashboard:
+    1. Go to **Deployments**
+    2. Find the last working deployment
+    3. Click **⋯** → **Promote to Production**
+  </Step>
+
+  <Step title="Fix and redeploy">
+    ```bash
+    git checkout main
+    git revert <commit-hash>
+    git push origin main
+    ```
+  </Step>
+</Steps>
+
+## Production Checklist
+
+Before merging to production:
+
+- [ ] All tests pass locally
+- [ ] TypeScript compilation succeeds (`bun run typecheck`)
+- [ ] Linting passes (`bun run lint`)
+- [ ] Code is formatted (`bun run format`)
+- [ ] Preview deployment reviewed and approved
+- [ ] No console errors in browser
+- [ ] Dark mode tested
+- [ ] Responsive design verified
+- [ ] Environment variables configured
+- [ ] No sensitive data in code
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Always use preview deployments">
+    Never push directly to main. Always create a PR and review the preview deployment first.
+  </Accordion>
+
+  <Accordion title="Keep main branch stable">
+    The main branch should always be deployable. Use feature branches for all changes.
+  </Accordion>
+
+  <Accordion title="Test before merging">
+    Run all quality checks before creating a PR:
+    ```bash
+    bun run typecheck && bun run lint && bun run format
+    ```
+  </Accordion>
+
+  <Accordion title="Use conventional commits">
+    Follow the commit convention for clear history:
+    ```bash
+    feat: add new feature
+    fix: resolve bug in component
+    refactor: improve code structure
+    ```
+  </Accordion>
+
+  <Accordion title="Monitor deployments">
+    Keep an eye on Vercel dashboard for build failures and performance metrics.
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+### Build Failures
+
+If the Vercel build fails:
+
+1. Check build logs in Vercel dashboard
+2. Run `bun run build` locally to reproduce
+3. Fix errors and push changes
+4. Vercel automatically retries the build
+
+### Preview Deployment Issues
+
+If preview URL doesn't load:
+
+1. Wait for build to complete (check status in PR)
+2. Clear browser cache
+3. Check Vercel function logs for runtime errors
+
+### Environment Variable Issues
+
+If environment variables aren't working:
+
+1. Verify variables are set in Vercel dashboard
+2. Check environment (Production/Preview/Development)
+3. Client-side variables must start with `NEXT_PUBLIC_`
+4. Redeploy to apply new variables
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Development Setup" icon="code" href="/development/setup">
+    Set up your local development environment
+  </Card>
+  
+  <Card title="Vercel Documentation" icon="external-link" href="https://vercel.com/docs">
+    Explore Vercel platform documentation
+  </Card>
+</CardGroup>
