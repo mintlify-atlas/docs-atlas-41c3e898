@@ -1,6 +1,7 @@
 ---
 title: "Getting Started"
-description: "Quick start guide for new users - from account setup to your first actions in the Syngenta Warehouse Management System"
+description: "Get started with the Syngenta Warehouse Management System"
+icon: "rocket"
 ---
 
 <div style={{
@@ -23,552 +24,191 @@ description: "Quick start guide for new users - from account setup to your first
     opacity: '0.95',
     maxWidth: '700px'
   }}>
-    Start using the Syngenta Warehouse Management System in minutes with this step-by-step guide
+    Learn how to get started with the Syngenta Warehouse Management System
   </p>
 </div>
 
-## Welcome!
+## Overview
 
-This guide will walk you through everything you need to get started with the Syngenta Warehouse Management System. In just a few minutes, you'll set up your account, complete your first login, explore the dashboard, and perform your first warehouse action.
+The Syngenta Warehouse Management System is currently in early development. This guide will help you understand the project and get started with development.
 
 <Note>
-This guide is designed for new users. If you're a developer setting up the development environment, see the [Development Setup](/development/setup) guide instead.
+The application is in early development with a landing page and core infrastructure in place. User-facing features are planned for future implementation.
 </Note>
 
-## Quick Start Journey
+## Current Application State
+
+The application currently includes:
 
 <Steps>
-  <Step title="Account Setup" icon="user-plus">
-    ### Create Your Account
-
-    Your system administrator will create your account and assign you the appropriate role based on your responsibilities. You'll receive an email invitation with the following information:
-
-    - **Account credentials**: Your username and temporary password
-    - **System URL**: The web address to access the system
-    - **Role assignment**: Your permission level (Warehouse Manager, Inventory Controller, Operations Staff, etc.)
-
-    <Info>
-    The system supports **Single Sign-On (SSO)** integration. If your organization uses SSO, you'll use your existing corporate credentials instead of a separate password.
-    </Info>
-
-    ### Set Up Your Profile
-
-    Once you receive your invitation email:
-
-    1. Click the **"Activate Account"** link in the email
-    2. You'll be redirected to the password setup page
-    3. Create a strong password (minimum 12 characters, including uppercase, lowercase, numbers, and symbols)
-    4. Enable **Two-Factor Authentication (2FA)** for additional security (recommended)
-    5. Complete your profile information:
-       - Full name
-       - Contact email
-       - Phone number (for SMS notifications)
-       - Preferred language
-       - Timezone
-
-    <Warning>
-    Your temporary password expires after 24 hours. Make sure to activate your account promptly after receiving the invitation.
-    </Warning>
-
-    ### Configure Notifications
-
-    Choose how you want to receive alerts and updates:
-
-    - **Email notifications**: Order updates, low stock alerts, system announcements
-    - **SMS alerts**: Critical alerts like stockouts or urgent orders (optional)
-    - **In-app notifications**: Real-time updates while using the system
-    - **Notification frequency**: Immediate, hourly digest, or daily summary
-
-    <Accordion title="Notification Types">
-      - **Inventory Alerts**: Low stock, reorder points reached, expiration warnings
-      - **Order Updates**: New orders, picking completed, shipments dispatched
-      - **System Events**: Scheduled maintenance, new features, security updates
-      - **Team Collaboration**: Comments, task assignments, mentions
-    </Accordion>
+  <Step title="Landing Page">
+    The application features a landing page with "Landing Soon" message and Syngenta branding.
+    
+    **What's Included:**
+    - Syngenta logo display
+    - Brand gradient styling
+    - Responsive layout
+    - Coming soon messaging
   </Step>
-
-  <Step title="First Login" icon="right-to-bracket">
-    ### Access the System
-
-    Navigate to your organization's WMS URL (typically `https://[your-company].warehouse.syngenta.com`) and log in with your credentials.
-
-    <CodeGroup>
-    ```bash Development URL
-    https://localhost:3000
-    ```
-
-    ```bash Staging URL
-    https://staging-warehouse.syngenta.com
-    ```
-
-    ```bash Production URL
-    https://warehouse.syngenta.com
-    ```
-    </CodeGroup>
-
-    ### First-Time Login Flow
-
-    When you log in for the first time, you'll be guided through a quick onboarding experience:
-
-    1. **Welcome Screen**: Brief introduction to the system
-    2. **Quick Tips**: Essential keyboard shortcuts and navigation tips
-    3. **Role Overview**: Explanation of your permissions and responsibilities
-    4. **Feature Highlights**: Key features available to your role
-    5. **Support Resources**: Where to get help when you need it
-
-    <Info>
-    You can revisit this onboarding tour anytime by clicking **"Help"** → **"Take Tour"** in the top navigation.
-    </Info>
-
-    ### Security Best Practices
-
-    For the most secure experience:
-
-    - **Enable 2FA**: Two-factor authentication adds an extra layer of security
-    - **Use a password manager**: Generate and store strong, unique passwords
-    - **Verify the URL**: Always check that you're on the correct domain
-    - **Log out when finished**: Especially on shared computers
-    - **Report suspicious activity**: Contact your IT team immediately if something seems wrong
-
-    ### Troubleshooting Login Issues
-
-    <AccordionGroup>
-      <Accordion title="Forgot Password" icon="key">
-        Click **"Forgot Password?"** on the login page, enter your email, and follow the reset instructions. You'll receive a password reset link within 5 minutes.
-      </Accordion>
-
-      <Accordion title="Account Locked" icon="lock">
-        After 5 failed login attempts, your account will be locked for 30 minutes for security. Contact your administrator if you need immediate access.
-      </Accordion>
-
-      <Accordion title="2FA Issues" icon="mobile">
-        If you've lost access to your 2FA device, contact your system administrator with a backup code or to reset your 2FA settings.
-      </Accordion>
-
-      <Accordion title="SSO Not Working" icon="building">
-        Ensure you're using your corporate credentials. If SSO fails, check with your IT department about your identity provider status.
-      </Accordion>
-    </AccordionGroup>
+  
+  <Step title="Theme System">
+    Dark and light mode support using next-themes.
+    
+    **Features:**
+    - Automatic theme switching
+    - System preference detection
+    - Persistent theme selection
+    - Smooth transitions
   </Step>
-
-  <Step title="Dashboard Tour" icon="gauge-high">
-    ### Understanding Your Dashboard
-
-    After logging in, you'll see your personalized dashboard - your command center for all warehouse operations. The layout adapts based on your role and responsibilities.
-
-    <img 
-      src="/images/dashboard-overview.png" 
-      alt="Dashboard Overview" 
-      style={{ borderRadius: '8px', margin: '1rem 0' }}
-    />
-
-    ### Dashboard Components
-
-    <Tabs>
-      <Tab title="Overview Panel">
-        **Key Metrics at a Glance**
-
-        The top section displays real-time statistics relevant to your role:
-
-        - **Total Inventory Value**: Current value of all stock
-        - **Active Orders**: Orders being processed today
-        - **Stock Alerts**: Items requiring attention (low stock, expiring soon)
-        - **Today's Activity**: Summary of movements and transactions
-        - **Team Performance**: Efficiency metrics for current shift
-
-        These metrics update in real-time as changes occur throughout the warehouse.
-      </Tab>
-
-      <Tab title="Navigation">
-        **Main Navigation Menu**
-
-        The left sidebar provides quick access to all major features:
-
-        - **Dashboard**: Return to the home screen (you are here)
-        - **Inventory**: View and manage all inventory items
-        - **Orders**: Process incoming and outgoing orders
-        - **Stock Movements**: Track transfers and adjustments
-        - **Reports**: Access analytics and generate reports
-        - **Settings**: Configure your preferences and system settings
-
-        <Tip>
-        Use keyboard shortcuts for faster navigation: Press `G` then `D` for Dashboard, `G` then `I` for Inventory, `G` then `O` for Orders.
-        </Tip>
-      </Tab>
-
-      <Tab title="Quick Actions">
-        **Frequently Used Functions**
-
-        Quick action buttons provide one-click access to common tasks:
-
-        - **New Order**: Create a new order quickly
-        - **Receive Shipment**: Record incoming inventory
-        - **Stock Count**: Initiate a cycle count
-        - **Generate Report**: Create an instant report
-        - **Search**: Universal search for items, orders, or documents
-
-        These buttons adapt based on your role and recent activity patterns.
-      </Tab>
-
-      <Tab title="Recent Activity">
-        **Activity Feed**
-
-        The right panel shows recent events and updates:
-
-        - **Your Recent Actions**: Last 10 operations you performed
-        - **Team Updates**: Actions by other team members
-        - **System Alerts**: Important notifications requiring attention
-        - **Scheduled Tasks**: Upcoming cycle counts, deliveries, etc.
-
-        Click any item in the feed to view full details or take action.
-      </Tab>
-    </Tabs>
-
-    ### Customizing Your Dashboard
-
-    Make the dashboard work for you by customizing the layout:
-
-    1. Click the **"Customize"** button in the top-right corner
-    2. Drag and drop widgets to rearrange them
-    3. Click the **"+"** icon to add new widgets:
-       - Stock level charts
-       - Order status breakdown
-       - Performance scorecards
-       - Inventory aging reports
-       - Custom KPI metrics
-    4. Click the **"×"** on any widget to remove it
-    5. Click **"Save Layout"** to preserve your changes
-
-    <Info>
-    Your dashboard layout is saved to your profile and will persist across devices and sessions.
-    </Info>
-
-    ### Theme and Display Settings
-
-    Adjust the interface to your preferences:
-
-    - **Light/Dark Mode**: Toggle in the top-right corner or use the system preference
-    - **Compact/Comfortable View**: Adjust information density
-    - **Font Size**: Small, Medium, Large, or Extra Large
-    - **Color Blindness Modes**: Deuteranopia, Protanopia, Tritanopia support
-
-    <Accordion title="Accessibility Features">
-      The dashboard is designed to be fully accessible:
-      - **Keyboard Navigation**: Tab through all interactive elements
-      - **Screen Reader Support**: Full ARIA labels and semantic HTML
-      - **High Contrast Mode**: Enhanced visibility for low vision users
-      - **Focus Indicators**: Clear visual feedback for keyboard navigation
-    </Accordion>
+  
+  <Step title="Design System">
+    Established Syngenta brand colors and design principles.
+    
+    **Components:**
+    - Syngenta brand colors (Purple, Green, Magenta)
+    - Apple-inspired design philosophy
+    - Tailwind CSS v4 configuration
+    - Typography system (Inter font)
   </Step>
-
-  <Step title="First Action" icon="rocket">
-    ### Perform Your First Warehouse Operation
-
-    Let's walk through a common task to get you comfortable with the system. We'll look up an inventory item, check its details, and update its location.
-
-    <Tabs>
-      <Tab title="Search Inventory">
-        **Finding an Item**
-
-        1. Click the **Search** bar at the top of the screen (or press `/` to focus it)
-        2. Type the item name, SKU, or barcode number
-        3. Results appear instantly as you type
-        4. Click on the desired item from the dropdown
-
-        <CodeGroup>
-        ```plaintext Search by Name
-        Search: "Syngenta Seeds Premium"
-        ```
-
-        ```plaintext Search by SKU
-        Search: "SKU-12345"
-        ```
-
-        ```plaintext Search by Barcode
-        Search: "7890123456789"
-        ```
-        </CodeGroup>
-
-        <Tip>
-        The search is intelligent and understands partial matches, typos, and synonyms. Try searching for "prem seeds" to find "Premium Seeds".
-        </Tip>
-      </Tab>
-
-      <Tab title="View Details">
-        **Understanding Item Information**
-
-        The item details page shows comprehensive information:
-
-        **Basic Information**
-        - Product name and description
-        - SKU and barcode
-        - Category and tags
-        - Current quantity and unit of measure
-
-        **Location & Status**
-        - Warehouse location (Zone-Aisle-Shelf)
-        - Stock status (In Stock, Low Stock, Out of Stock)
-        - Reserved quantity (allocated to orders)
-        - Available quantity (free for new orders)
-
-        **History & Tracking**
-        - Recent movements (last 30 days)
-        - Order history
-        - Receiving history
-        - Adjustment logs
-
-        **Financial Data**
-        - Unit cost
-        - Total value
-        - Supplier information
-        - Reorder point and quantity
-
-        Each section can be expanded or collapsed by clicking the section header.
-      </Tab>
-
-      <Tab title="Update Information">
-        **Making Your First Edit**
-
-        Let's update the item's location:
-
-        1. Click the **"Edit"** button in the top-right of the item details
-        2. Scroll to the **Location** field
-        3. Click the field to open the location picker
-        4. Select the new location from the warehouse map or type it:
-           - **Warehouse**: Main Warehouse
-           - **Zone**: A (or B, C, D)
-           - **Aisle**: 12
-           - **Shelf**: 3
-        5. Add an optional **Note** explaining the move (e.g., "Consolidating to zone A")
-        6. Click **"Save Changes"**
-
-        <Info>
-        All changes are logged automatically with your username, timestamp, and reason for audit trail purposes.
-        </Info>
-
-        You'll see a success confirmation, and the item's location will update immediately. All team members viewing this item will see the change in real-time.
-      </Tab>
-
-      <Tab title="Process an Order">
-        **Creating a Simple Order**
-
-        Now let's process a basic order:
-
-        1. Click **"Orders"** in the left sidebar
-        2. Click **"+ New Order"** button
-        3. Fill in the order details:
-
-        **Order Information**
-        ```plaintext
-        Customer Name: Acme Distribution
-        Order Type: Outbound
-        Priority: Normal
-        Expected Ship Date: [Select date]
-        ```
-
-        **Add Items**
-        1. Click **"+ Add Item"**
-        2. Search and select the item (e.g., "Syngenta Seeds Premium")
-        3. Enter quantity: 50
-        4. Click **"Add to Order"**
-        5. Repeat for additional items
-
-        **Review and Submit**
-        1. Review the order summary
-        2. Verify all quantities and items
-        3. Click **"Create Order"**
-
-        The system will:
-        - Generate a unique order number
-        - Reserve inventory automatically
-        - Create a pick list for warehouse staff
-        - Send notifications to relevant team members
-
-        <Tip>
-        The order number format is `ORD-YYYYMMDD-XXXX` where XXXX is a sequential number for that day.
-        </Tip>
-      </Tab>
-    </Tabs>
-
-    ### Next Actions to Try
-
-    Now that you've completed your first operation, explore these common workflows:
-
-    <CardGroup cols={2}>
-      <Card title="Receive Shipment" icon="truck">
-        Practice receiving incoming inventory and updating stock levels
-      </Card>
-      <Card title="Stock Count" icon="clipboard-check">
-        Perform a cycle count to verify inventory accuracy
-      </Card>
-      <Card title="Generate Report" icon="chart-bar">
-        Create an inventory report to see current stock levels
-      </Card>
-      <Card title="Set Up Alerts" icon="bell">
-        Configure low stock alerts for critical items
-      </Card>
-    </CardGroup>
+  
+  <Step title="Component Library">
+    Initial shadcn/ui components.
+    
+    **Available:**
+    - Button component with variants
+    - ThemeProvider for theme management
+    - cn() utility for className management
   </Step>
 </Steps>
 
-## Essential Tips for Success
+## For Developers
 
-<AccordionGroup>
-  <Accordion title="Keyboard Shortcuts" icon="keyboard">
-    Master these shortcuts to work faster:
+If you're looking to contribute to the project or set up a development environment:
 
-    **Navigation**
-    - `G + D` - Go to Dashboard
-    - `G + I` - Go to Inventory
-    - `G + O` - Go to Orders
-    - `G + R` - Go to Reports
-    - `/` - Focus search bar
-    - `Esc` - Close modals or cancel actions
-
-    **Actions**
-    - `N` - New order (when on Orders page)
-    - `Ctrl/Cmd + S` - Save changes
-    - `Ctrl/Cmd + K` - Open command palette
-    - `?` - Show all keyboard shortcuts
-
-    **Navigation**
-    - `Tab` - Move to next field
-    - `Shift + Tab` - Move to previous field
-    - `Enter` - Submit form or select highlighted item
-    - `Arrow keys` - Navigate lists and dropdowns
-  </Accordion>
-
-  <Accordion title="Search Tips" icon="magnifying-glass">
-    Get the most out of the powerful search feature:
-
-    **Basic Search**
-    - Type any term to search across all fields
-    - Results are ranked by relevance
-    - Recent items appear first
-
-    **Advanced Search**
-    - Use quotes for exact phrases: `"Premium Seeds"`
-    - Use `-` to exclude terms: `seeds -organic`
-    - Use filters: `category:seeds`, `status:low`, `zone:A`
-    - Combine filters: `category:seeds status:low`
-
-    **Search Operators**
-    - `sku:12345` - Search by SKU
-    - `barcode:789012` - Search by barcode
-    - `qty:>100` - Items with quantity over 100
-    - `value:<1000` - Items valued under $1000
-    - `expires:<30d` - Expiring within 30 days
-  </Accordion>
-
-  <Accordion title="Mobile Usage" icon="mobile">
-    Access the system on your mobile device for on-the-go operations:
-
-    **Mobile-Optimized Features**
-    - Responsive design works on all screen sizes
-    - Touch-friendly buttons and controls
-    - Camera integration for barcode scanning
-    - Voice input for hands-free searching
-    - Offline mode for warehouse areas with poor connectivity
-
-    **Best Practices**
-    - Add to home screen for app-like experience
-    - Enable push notifications for alerts
-    - Use landscape mode for reports and charts
-    - Utilize camera for quick barcode scans
-  </Accordion>
-
-  <Accordion title="Getting Help" icon="question-circle">
-    Multiple ways to get assistance when you need it:
-
-    **In-App Help**
-    - Click the **"?"** icon in any screen for contextual help
-    - Hover over field labels for tooltips
-    - Click **"Help"** → **"Documentation"** for full guides
-
-    **Support Resources**
-    - **Knowledge Base**: Searchable articles and guides
-    - **Video Tutorials**: Step-by-step video walkthroughs
-    - **Community Forum**: Connect with other users
-    - **Support Ticket**: Submit issues to the support team
-
-    **Contact Information**
-    - **Email**: wms-support@syngenta.com
-    - **Phone**: 1-800-SYNGENTA
-    - **Live Chat**: Available 8 AM - 6 PM EST
-    - **Emergency Hotline**: 24/7 for critical issues
-  </Accordion>
-</AccordionGroup>
-
-## Role-Specific Quick Starts
-
-Different roles have different needs. Choose your role for specialized guidance:
-
-<CardGroup cols={3}>
-  <Card title="Warehouse Manager" icon="user-tie" href="/guides/dashboard">
-    Focus on oversight, analytics, and performance monitoring
+<CardGroup cols={2}>
+  <Card title="Development Setup" icon="code" href="/development/setup">
+    Install dependencies and start the development server
   </Card>
-  <Card title="Inventory Controller" icon="boxes-stacked" href="/features/inventory-management">
-    Master inventory tracking, counts, and adjustments
+  <Card title="Architecture" icon="sitemap" href="/development/architecture">
+    Understand the project structure and tech stack
   </Card>
-  <Card title="Operations Staff" icon="people-carry-box" href="/features/order-processing">
-    Efficient order picking, packing, and shipping workflows
+  <Card title="Components" icon="puzzle-piece" href="/development/components">
+    Learn about the component library and usage
+  </Card>
+  <Card title="Styling" icon="palette" href="/development/styling">
+    Explore the design system and styling approach
   </Card>
 </CardGroup>
 
+## For Product Owners
+
+Understanding the planned features:
+
+<CardGroup cols={2}>
+  <Card title="Features Overview" icon="sparkles" href="/features">
+    Review the planned features and roadmap
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/development/architecture">
+    Learn about the technical architecture
+  </Card>
+</CardGroup>
+
+## Quick Start for Development
+
+To get started with development:
+
+<CodeGroup>
+
+```bash bun
+# Install dependencies
+bun install
+
+# Start development server
+bun run dev
+
+# Open http://localhost:3000
+```
+
+```bash npm
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Open http://localhost:3000
+```
+
+```bash yarn
+# Install dependencies
+yarn install
+
+# Start development server
+yarn dev
+
+# Open http://localhost:3000
+```
+
+</CodeGroup>
+
+<Note>
+The project recommends using Bun as the package manager for optimal performance.
+</Note>
+
+## Development Workflow
+
+The project follows a feature branch workflow:
+
+<Accordion title="Feature Development Process">
+  1. Create a feature branch from `main`
+  2. Make changes incrementally
+  3. Test locally with `bun run dev`
+  4. Run type checks with `bun run typecheck`
+  5. Format code with `bun run format`
+  6. Push and create a pull request
+  7. Vercel automatically creates preview deployment
+  8. Review and merge after approval
+</Accordion>
+
+## Technology Stack
+
+The application is built with:
+
+- **Next.js 16.1.6** - React framework with App Router
+- **React 19.2.4** - UI library
+- **TypeScript 5.9.3** - Type safety
+- **Tailwind CSS v4** - Styling
+- **shadcn/ui** - Component library
+- **next-themes** - Theme management
+- **Bun** - Package manager (recommended)
+
 ## Next Steps
 
-<Steps>
-  <Step title="Explore Features">
-    Visit the [Features](/features) page to discover all capabilities of the system
-  </Step>
-  <Step title="Read User Guides">
-    Dive deeper into specific workflows with our comprehensive [User Guides](/guides/dashboard)
-  </Step>
-  <Step title="Join Training">
-    Schedule a live training session with your administrator or watch recorded training videos
-  </Step>
-  <Step title="Provide Feedback">
-    Help us improve by sharing your feedback through the in-app feedback form
-  </Step>
-</Steps>
+<Accordion title="For Developers">
+  - Review the [Development Setup](/development/setup) guide
+  - Explore the [Architecture](/development/architecture) documentation
+  - Check the [Components](/development/components) reference
+  - Understand the [Styling](/development/styling) approach
+</Accordion>
 
-## Common Questions
+<Accordion title="For Product Owners">
+  - Review the [Features](/features) roadmap
+  - Understand the [Architecture](/development/architecture)
+  - Explore planned [User Guides](/guides/dashboard)
+</Accordion>
 
-<AccordionGroup>
-  <Accordion title="How do I change my password?" icon="key">
-    Click your profile avatar → **Settings** → **Security** → **Change Password**. You'll need your current password to set a new one.
-  </Accordion>
+## Getting Help
 
-  <Accordion title="Can I use the system on multiple devices?" icon="devices">
-    Yes! Your account works across all devices. Your preferences and dashboard customizations sync automatically.
-  </Accordion>
+<Info>
+This is an early-stage project. For questions or contributions, refer to the source repository or contact the development team.
+</Info>
 
-  <Accordion title="What browsers are supported?" icon="browser">
-    We recommend Chrome, Safari, Firefox, or Edge (latest versions). Internet Explorer is not supported.
-  </Accordion>
+## Roadmap
 
-  <Accordion title="Is my data backed up?" icon="cloud-arrow-up">
-    Yes, all data is automatically backed up every hour with 30-day retention. Point-in-time recovery is available if needed.
-  </Accordion>
+The project is being developed in phases:
 
-  <Accordion title="How do I report a bug?" icon="bug">
-    Click **Help** → **Report Issue** from any page. Include screenshots and a description of what happened.
-  </Accordion>
-</AccordionGroup>
-
-<Warning>
-If you encounter any issues during setup or have questions not covered in this guide, contact your system administrator or reach out to the support team.
-</Warning>
-
-## Ready to Go!
-
-Congratulations! You're now ready to use the Syngenta Warehouse Management System effectively. Remember:
-
-- The system is designed to be intuitive - explore and experiment
-- Help is always available through the **?** icon
-- Your data is automatically saved, so don't worry about losing work
-- Feedback is encouraged and helps us improve the system
-
-<Card title="Need More Help?" icon="life-ring" href="/guides/dashboard">
-  Visit our comprehensive User Guides for detailed instructions on every feature and workflow
-</Card>
+1. **Phase 1**: Core infrastructure and design system ✓
+2. **Phase 2**: Authentication and user management (Planned)
+3. **Phase 3**: Inventory management (Planned)
+4. **Phase 4**: Order processing (Planned)
+5. **Phase 5**: Reporting and analytics (Planned)
